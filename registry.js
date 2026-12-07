@@ -1,6 +1,6 @@
 // سجل الأدوات — المصدر الوحيد لقائمة الأدوات.
 // لإضافة أداة: أنشئ مجلدها في tools/ ثم أضف عنصرًا هنا (انظر TOOL-CONTRACT.md).
-var KIT_VERSION = '1.3.0';
+var KIT_VERSION = '1.3.1';
 var KIT_TOOLS = [
   {
     id: 'unit-price',

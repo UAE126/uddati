@@ -168,7 +168,7 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (j) {
         if (!j || !Array.isArray(j.tx)) throw new Error('bad');
-        remote = j; db.set('remote', j); prunePending(); syncLine(); render();
+        remote = j; db.set('remote', j); prunePending(); fillCats(); syncLine(); render();
       })
       .catch(function () { syncLine(navigator.onLine === false ? 'لا اتصال بالإنترنت؛ تُعرض آخر نسخة محفوظة.' : 'تعذّر جلب البيانات؛ تُعرض آخر نسخة محفوظة.'); })
       .then(function () { $('refresh').disabled = false; });
@@ -254,11 +254,21 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
     $('merchants').innerHTML = Object.keys(ms).slice(0, 300).map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join('');
     window.__mcats = ms;
   }
-  $('mDesc').addEventListener('input', function () { var c = (window.__mcats || {})[this.value.trim()]; if (c && CATS.indexOf(c) >= 0) $('mCat').value = c; });
+  $('mDesc').addEventListener('input', function () { var c = (window.__mcats || {})[this.value.trim()]; if (c && CATS_ALL.indexOf(c) >= 0) $('mCat').value = c; });
   $('prevM').addEventListener('click', function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } render(); });
   $('nextM').addEventListener('click', function () { view.m++; if (view.m > 11) { view.m = 0; view.y++; } render(); });
 
-  $('mCat').innerHTML = CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+  function fillCats() {
+    var extra = (remote && Array.isArray(remote.categories)) ? remote.categories : [];
+    var tail = ['أخرى', 'دخل'], base = CATS.filter(function (c) { return tail.indexOf(c) < 0; });
+    var list = base.concat(extra.filter(function (c) { return base.indexOf(c) < 0 && tail.indexOf(c) < 0; })).concat(tail);
+    var keep = $('mCat').value;
+    $('mCat').innerHTML = list.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+    if (keep && list.indexOf(keep) >= 0) $('mCat').value = keep;
+    CATS_ALL = list;
+  }
+  var CATS_ALL = CATS;
+  fillCats();
   $('mDate').value = todayISO();
   prunePending(); syncLine(); render(); pull();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
