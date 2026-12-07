@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4F5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>مصروفاتي — عُدّتي</title>
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../core/kit.css">
+<script src="../../core/kit.js"></script>
+<script src="../../core/sync-config.js"></script>
+<style>
+:root{--accent:#1E5A8A;--accent-soft:#DDEAF5;--bar-a:#12385A;--bar-b:#1E5A8A}
+:root[data-theme="dark"]{--accent:#8CC1EE;--accent-ink:#0A2238;--accent-soft:#16304A;--bar-a:#0E2A44;--bar-b:#17466E}
+
+.sync{display:flex;align-items:center;justify-content:space-between;gap:.75rem;font-size:.875rem;color:var(--muted)}
+.sync .icon-btn{width:44px;height:44px}
+.sync.err{color:var(--high)}
+.month{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.month h2{font-size:1.25rem}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.sum{background:var(--surface-2);border-radius:12px;padding:.75rem;display:flex;flex-direction:column;gap:.125rem;min-width:0}
+.sum b{font-size:1.375rem;line-height:1.3;overflow-wrap:anywhere}
+.sum small{font-size:.8125rem;color:var(--muted)}
+.meter{height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:8px;border-radius:999px;width:0}
+
+.cats{display:flex;flex-direction:column;gap:.625rem}
+.cat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;align-items:center}
+.cat-row .name{font-weight:600}
+.cat-row .bar{grid-column:1/-1;height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+.cat-row .bar i{display:block;height:8px;border-radius:999px;background:var(--accent)}
+
+input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px solid var(--field);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:1rem}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:.75rem;align-items:end}
+
+.day{display:flex;flex-direction:column;gap:.5rem}
+.day h3{margin:0;font-size:.9375rem;color:var(--muted);font-weight:600}
+.tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;align-items:center;padding:.75rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.tx .who{min-width:0;display:flex;flex-direction:column}
+.tx .who strong{font-size:1rem;overflow-wrap:anywhere}
+.tx .who span{font-size:.8125rem;color:var(--muted)}
+.tx .amt{font-size:1.125rem;font-weight:700;text-align:left;white-space:nowrap}
+.tx.in .amt{color:var(--win)}
+.tx.muted{opacity:.6}
+.tag{font-size:.75rem;font-weight:700;border-radius:999px;padding:.0625rem .5rem;background:var(--surface-2);color:var(--muted);margin-inline-start:.375rem;white-space:nowrap}
+.tag.wait{background:var(--mid-soft);color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="kit-bar">
+  <div class="wrap">
+    <div class="nav">
+      <a class="kit-ghost" href="../../index.html?hub=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>الأدوات</a>
+      <div class="tools-nav">
+        <button type="button" class="kit-ghost" data-kit-star="expenses"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span>تثبيت</span></button>
+        <button type="button" class="kit-ghost" data-kit-theme><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>داكن</span></button>
+      </div>
+    </div>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>
+      </div>
+      <div>
+        <h1>مصروفاتي</h1>
+        <p>عمليات بطاقة أديب تصل وحدها كل صباح، ومعها ما تدخله يدويًا.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="kit-main">
+  <div class="wrap">
+
+    <section class="panel section">
+      <div class="sync" id="sync" role="status">
+        <span id="syncText">جارٍ جلب آخر البيانات…</span>
+        <button type="button" class="icon-btn" id="refresh" aria-label="تحديث البيانات"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
+      </div>
+      <div class="month">
+        <button type="button" class="icon-btn" id="prevM" aria-label="الشهر السابق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <h2 id="monthName"></h2>
+        <button type="button" class="icon-btn" id="nextM" aria-label="الشهر التالي"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+      <div class="summary">
+        <div class="sum"><span class="lbl">المصروفات</span><b class="num" id="sOut">0</b><small>د.إ</small></div>
+        <div class="sum"><span class="lbl">من الراتب</span><b class="num" id="sPct">—</b><small id="sPctNote">أدخل راتبك في اللوحة</small></div>
+        <div class="sum"><span class="lbl">المتبقي</span><b class="num" id="sLeft">—</b><small>د.إ</small></div>
+      </div>
+      <div class="meter" id="meter" hidden><i id="meterFill"></i></div>
+      <div class="cats" id="cats"></div>
+    </section>
+
+    <section class="panel section" id="add">
+      <h2>إضافة عملية يدوية</h2>
+      <div class="form-grid">
+        <label class="field"><span>المبلغ (د.إ)</span><input type="text" class="n" inputmode="decimal" id="mAmt" placeholder="0.00"></label>
+        <label class="field"><span>الجهة أو الوصف</span><input type="text" id="mDesc" list="merchants" autocomplete="off" maxlength="80" placeholder="مثال: بقالة الحي"></label>
+        <label class="field"><span>الفئة</span><select id="mCat"></select></label>
+        <label class="field"><span>طريقة الدفع</span><select id="mMethod"><option>نقدًا</option><option>بطاقة أخرى</option><option>تحويل بنكي</option><option>أخرى</option></select></label>
+        <label class="field"><span>التاريخ</span><input type="date" id="mDate"></label>
+      </div>
+      <div class="actions"><button type="button" class="btn primary" id="mSave">إضافة وإرسال</button></div>
+      <p class="notice" id="notice" role="status" hidden></p>
+    </section>
+
+    <section class="section">
+      <h2>العمليات</h2>
+      <div id="list" class="section"></div>
+      <p class="empty" id="noTx">لا عمليات في هذا الشهر.</p>
+    </section>
+
+    <datalist id="merchants"></datalist>
+  </div>
+</main>
+
+<footer class="kit-foot">تُحدَّث البيانات كل صباح من رسائل أديب في بريدك. العملية اليدوية تُرسل بالبريد، فتظهر فورًا هنا وتدخل اللوحة والتقارير في تحديث الصباح التالي. التحويلات لا تُحسب ضمن المصروفات.</footer>
+
+<script>
+(function () {
+  'use strict';
+  var db = Kit.store('expenses');
+  var esc = Kit.esc, num = Kit.num;
+  var $ = function (id) { return document.getElementById(id); };
+  var CFG = window.UDDATI_SYNC || {};
+  var CATS = ['بقالة', 'مطاعم ومقاهي', 'وقود', 'مواصلات', 'صحة', 'تسوق', 'فواتير واشتراكات', 'حكومية ومخالفات', 'تعليم', 'سفر', 'صدقات وزكاة', 'أخرى', 'دخل'];
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var KIND = { card: 'بطاقة', debit: 'تحويل', credit: 'إيداع', manual: 'يدوي' };
+
+  var remote = db.get('remote', null);          // آخر نسخة من الخادم: {updated, salary, tx:[...]}
+  var pending = db.get('pending', []);          // عمليات يدوية أُرسلت ولم تصل في المزامنة بعد
+  var view = (function () { var d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+  function say(m) { $('notice').textContent = m || ''; $('notice').hidden = !m; }
+  function isSpend(t) { return t.type === 'expense' && t.currency === 'AED' && Number(t.amount) > 0; }
+
+  // —— المزامنة ——
+  function stamp(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function syncLine(err) {
+    var s = $('sync');
+    s.classList.toggle('err', !!err);
+    if (err && !remote) { $('syncText').textContent = err; return; }
+    var base = remote ? 'آخر تحديث: ' + stamp(remote.updated) : 'لم تصل بيانات بعد.';
+    $('syncText').textContent = err ? base + ' — ' + err : base;
+  }
+  function prunePending() {
+    if (!remote) return;
+    var have = {}; (remote.tx || []).forEach(function (t) { have[t.id] = 1; });
+    var before = pending.length;
+    pending = pending.filter(function (p) { return !have[p.id]; });
+    if (pending.length !== before) db.set('pending', pending);
+  }
+  function pull() {
+    if (!CFG.dataUrl) { syncLine('لم يُضبط رابط البيانات بعد.'); return; }
+    $('refresh').disabled = true;
+    $('syncText').textContent = 'جارٍ التحديث…';
+    fetch(CFG.dataUrl + (CFG.dataUrl.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.tx)) throw new Error('bad');
+        remote = j; db.set('remote', j); prunePending(); syncLine(); render();
+      })
+      .catch(function () { syncLine(navigator.onLine === false ? 'لا اتصال بالإنترنت؛ تُعرض آخر نسخة محفوظة.' : 'تعذّر جلب البيانات؛ تُعرض آخر نسخة محفوظة.'); })
+      .then(function () { $('refresh').disabled = false; });
+  }
+  $('refresh').addEventListener('click', pull);
+
+  // —— الإدخال اليدوي: يُحفظ هنا فورًا ويُرسل بالبريد ليدخل اللوحة والتقارير ——
+  function mailBody(p) {
+    return ['UDDATI-MANUAL v1', 'id=' + p.id, 'date=' + p.date, 'amount=' + p.amount, 'category=' + p.category,
+      'method=' + p.method, 'merchant=' + p.merchant.replace(/[\r\n=]/g, ' ')].join('\n');
+  }
+  function sendMail(p) {
+    var to = CFG.manualEmail || '';
+    var url = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent('UDDATI-MANUAL ' + p.id) + '&body=' + encodeURIComponent(mailBody(p));
+    location.href = url;
+  }
+  $('mSave').addEventListener('click', function () {
+    var a = Math.round(num($('mAmt').value) * 100) / 100, desc = $('mDesc').value.trim();
+    var date = $('mDate').value || todayISO();
+    if (!(a > 0)) { say('اكتب مبلغًا أكبر من صفر.'); return; }
+    if (date > todayISO()) { say('التاريخ لا يتجاوز اليوم.'); return; }
+    var cat = $('mCat').value;
+    var p = { id: 'm' + Date.now().toString(36), date: date, time: '', amount: a, currency: 'AED', merchant: desc || cat,
+      category: cat, type: cat === 'دخل' ? 'income' : 'expense', kind: 'manual', method: $('mMethod').value, sent: new Date().toISOString() };
+    pending.push(p); db.set('pending', pending);
+    $('mAmt').value = ''; $('mDesc').value = '';
+    var d = new Date(date + 'T12:00'); view.y = d.getFullYear(); view.m = d.getMonth();
+    render();
+    say('حُفظت العملية. اضغط «إرسال» في نافذة البريد لتدخل اللوحة والتقارير.');
+    sendMail(p);
+  });
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-resend]'); if (!b) return;
+    var p = pending.filter(function (x) { return x.id === b.getAttribute('data-resend'); })[0];
+    if (p) { say('أعد الضغط على «إرسال» في نافذة البريد.'); sendMail(p); }
+  });
+
+  // —— العرض ——
+  function all() { return ((remote && remote.tx) || []).concat(pending.map(function (p) { var c = {}; for (var k in p) c[k] = p[k]; c.waiting = true; return c; })); }
+  function render() {
+    var key = view.y + '-' + pad(view.m + 1);
+    $('monthName').textContent = MONTHS[view.m] + ' ' + view.y;
+    var list = all().filter(function (t) { return String(t.date).slice(0, 7) === key; })
+      .sort(function (a, b) { return (String(b.date) + (b.time || '')).localeCompare(String(a.date) + (a.time || '')); });
+    var out = 0, byCat = {};
+    list.forEach(function (t) { if (isSpend(t)) { out += Number(t.amount); byCat[t.category || 'أخرى'] = (byCat[t.category || 'أخرى'] || 0) + Number(t.amount); } });
+    out = Math.round(out * 100) / 100;
+    $('sOut').textContent = fmt(out);
+    var sal = remote && Number(remote.salary) > 0 ? Number(remote.salary) : 0;
+    if (sal) {
+      var pct = Math.round(out / sal * 100);
+      $('sPct').textContent = pct + '%'; $('sPctNote').textContent = 'من ' + fmt(sal) + ' د.إ';
+      $('sLeft').textContent = fmt(Math.round((sal - out) * 100) / 100);
+      $('meter').hidden = false;
+      $('meterFill').style.width = Math.min(100, pct) + '%';
+      $('meterFill').style.background = pct > 100 ? 'var(--high)' : (pct >= 70 ? 'var(--mid)' : 'var(--win)');
+    } else {
+      $('sPct').textContent = '—'; $('sPctNote').textContent = 'أدخل راتبك في اللوحة'; $('sLeft').textContent = '—'; $('meter').hidden = true;
+    }
+    var cats = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; }), max = cats.length ? byCat[cats[0]] : 0;
+    $('cats').innerHTML = cats.map(function (c) {
+      return '<div class="cat-row"><span class="name">' + esc(c) + '</span><span class="num">' + fmt(byCat[c]) + ' <small>(' + Math.round(byCat[c] / out * 100) + '%)</small></span>' +
+        '<div class="bar"><i style="width:' + Math.max(3, Math.round(byCat[c] / max * 100)) + '%"></i></div></div>';
+    }).join('');
+
+    var groups = {}, order = [];
+    list.forEach(function (t) { var d = String(t.date).slice(0, 10); if (!groups[d]) { groups[d] = []; order.push(d); } groups[d].push(t); });
+    $('list').innerHTML = order.map(function (d) {
+      var dt = new Date(d + 'T12:00'), label = DAYS[dt.getDay()] + ' ' + d.slice(8, 10) + '/' + d.slice(5, 7);
+      return '<div class="day"><h3>' + label + '</h3>' + groups[d].map(function (t) {
+        var inc = t.type === 'income', muted = t.type === 'transfer' ? ' muted' : '';
+        var who = t.merchant || (inc ? 'إيداع' : 'تحويل/خصم');
+        var tag = t.waiting ? '<span class="tag wait">بانتظار المزامنة</span>' : '<span class="tag">' + esc(t.kind === 'manual' ? (t.method || 'يدوي') : (KIND[t.kind] || '')) + '</span>';
+        var sub = [esc(t.category || '')];
+        if (t.time) sub.push('<span class="num">' + esc(t.time) + '</span>');
+        if (t.waiting) sub.push('<button type="button" class="btn plain small" data-resend="' + esc(t.id) + '">إعادة الإرسال</button>');
+        return '<div class="tx' + (inc ? ' in' : '') + muted + '"><div class="who"><strong>' + esc(who) + tag + '</strong><span>' + sub.join(' · ') + '</span></div>' +
+          '<div class="amt num">' + (inc ? '+' : '') + fmt(t.amount) + ' <small>' + (t.currency && t.currency !== 'AED' ? esc(t.currency) : 'د.إ') + '</small></div></div>';
+      }).join('') + '</div>';
+    }).join('');
+    $('noTx').hidden = list.length > 0;
+    var ms = {}; all().forEach(function (t) { if (t.merchant && (t.kind === 'card' || t.kind === 'manual')) ms[t.merchant] = t.category; });
+    $('merchants').innerHTML = Object.keys(ms).slice(0, 300).map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join('');
+    window.__mcats = ms;
+  }
+  $('mDesc').addEventListener('input', function () { var c = (window.__mcats || {})[this.value.trim()]; if (c && CATS.indexOf(c) >= 0) $('mCat').value = c; });
+  $('prevM').addEventListener('click', function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } render(); });
+  $('nextM').addEventListener('click', function () { view.m++; if (view.m > 11) { view.m = 0; view.y++; } render(); });
+
+  $('mCat').innerHTML = CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+  $('mDate').value = todayISO();
+  prunePending(); syncLine(); render(); pull();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
+  Kit.registerSW('../../sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4F5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عُدّتي">
+<title>عُدّتي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="core/kit.css">
+<script src="core/kit.js"></script>
+<script src="registry.js"></script>
+<script>
+// أداة البدء: تُفتح مباشرة إلا إن جاء المستخدم من زر «الأدوات»
+(function () {
+  if (/[?&]hub\b/.test(location.search)) return;
+  var home = Kit.getHome();
+  for (var i = 0; i < KIT_TOOLS.length; i++) if (KIT_TOOLS[i].id === home) { location.replace(KIT_TOOLS[i].path); return; }
+})();
+</script>
+<style>
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:1rem}
+.tool{display:flex;gap:1rem;align-items:flex-start;padding:1.125rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;min-height:112px;transition:transform .15s,border-color .15s}
+.tool:hover{border-color:var(--c);transform:translateY(-2px)}
+.tool .tile{flex:none;width:56px;height:56px;border-radius:14px;background:var(--c);color:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.tool .tile svg{width:28px;height:28px}
+.tool .txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:.25rem}
+.tool .star{flex:none;align-self:flex-start;display:inline-flex;gap:.25rem;align-items:center;font-size:.8125rem;font-weight:700;color:var(--gold-ink);background:var(--gold);border-radius:999px;padding:.125rem .625rem}
+.tool .star svg{width:14px;height:14px}
+.hint{margin:0;font-size:.9375rem;color:var(--muted)}
+.tool strong{font-size:1.125rem;line-height:1.4}
+.tool .txt>span{font-size:.9375rem;color:var(--muted);line-height:1.6}
+.data p{margin:0;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="kit-bar">
+  <div class="wrap">
+    <div class="nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" opacity=".45"/><rect x="3" y="13" width="8" height="8" rx="2" opacity=".45"/><rect x="13" y="13" width="8" height="8" rx="2" opacity=".45"/></svg>
+        </div>
+        <div>
+          <h1>عُدّتي</h1>
+          <p>أدواتي الصغيرة في مكان واحد</p>
+        </div>
+      </div>
+      <button type="button" class="kit-ghost" data-kit-theme><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>داكن</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="kit-main">
+  <div class="wrap">
+    <section class="section">
+      <nav class="tools" id="tools" aria-label="الأدوات"></nav>
+      <p class="hint">لجعل أداة تُفتح مباشرة عند تشغيل التطبيق، اضغط زر «تثبيت» بالنجمة في أعلاها.</p>
+    </section>
+
+    <section class="panel section data">
+      <h2>بياناتي</h2>
+      <p>تُحفظ بيانات كل الأدوات على هذا الجهاز فقط. خذ نسخة احتياطية واحدة تشمل كل الأدوات، واستوردها على جهاز آخر لنقل بياناتك.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="exportBtn">تصدير نسخة احتياطية</button>
+        <button type="button" class="btn plain" id="importBtn">استيراد نسخة احتياطية</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <p class="notice" id="notice" role="status" hidden></p>
+    </section>
+  </div>
+</main>
+
+<footer class="kit-foot">
+  <span>الإصدار <span class="num" id="ver"></span></span>
+  <span id="offline"></span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function say(m) { $('notice').textContent = m || ''; $('notice').hidden = !m; }
+
+  $('ver').textContent = KIT_VERSION;
+  $('tools').innerHTML = KIT_TOOLS.map(function (t) {
+    return '<a class="tool" href="' + Kit.esc(t.path) + '" style="--c:' + Kit.esc(t.color) + '">' +
+      '<span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + t.icon + '</svg></span>' +
+      '<span class="txt"><strong>' + Kit.esc(t.name) + '</strong><span>' + Kit.esc(t.desc) + '</span></span>' +
+      (t.id === Kit.getHome() ? '<span class="star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>أداة البدء</span>' : '') + '</a>';
+  }).join('');
+
+  $('exportBtn').addEventListener('click', function () {
+    var b = Kit.exportAll();
+    if (!Object.keys(b.data).length) { say('لا توجد بيانات محفوظة لتصديرها بعد.'); return; }
+    Kit.saveFile('uddati-backup-' + b.exportedAt.slice(0, 10) + '.json', JSON.stringify(b, null, 2));
+    say('');
+  });
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try { var n = Kit.importAll(JSON.parse(r.result)); say(n ? 'استُوردت البيانات ودُمجت مع الموجودة.' : 'الملف لا يحتوي بيانات قابلة للاستيراد.'); }
+      catch (err) { say('تعذّرت قراءة الملف؛ تأكد أنه نسخة احتياطية صادرة من «عُدّتي» أو من أداة سعر الوحدة.'); }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+
+  Kit.registerSW('sw.js').then(function () {
+    $('offline').textContent = ' · جاهز للعمل بلا إنترنت';
+    if (navigator.onLine) KIT_TOOLS.forEach(function (t) { t.files.forEach(function (f) { fetch(f).catch(function () {}); }); });
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

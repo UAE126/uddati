@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4F5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>مقارنة سعر الوحدة — عُدّتي</title>
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../core/kit.css">
+<script src="../../core/kit.js"></script>
+<script src="../../core/units.js"></script>
+<style>
+/* ألوان كل نوع وحدة */
+:root[data-kind="volume"]{--accent:#1D5FD1;--accent-soft:#DFE9FB;--bar-a:#173A8A;--bar-b:#1D5FD1}
+:root[data-kind="count"]{--accent:#7A3EC8;--accent-soft:#ECE2FA;--bar-a:#4A1F8A;--bar-b:#7A3EC8}
+:root[data-theme="dark"][data-kind="volume"]{--accent:#7FB0FF;--accent-ink:#081B3D;--accent-soft:#16294D;--bar-a:#12275A;--bar-b:#1B4AA3}
+:root[data-theme="dark"][data-kind="count"]{--accent:#C4A1F7;--accent-ink:#25104A;--accent-soft:#2D1D4D;--bar-a:#32155E;--bar-b:#5B2FA0}
+
+.setup{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.kind{height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font-weight:600;display:flex;flex-direction:column;gap:.125rem;align-items:center;justify-content:center;line-height:1.2}
+.kind svg{width:22px;height:22px;color:var(--k)}
+.kind[data-k="weight"]{--k:#0B7A75}.kind[data-k="volume"]{--k:#1D5FD1}.kind[data-k="count"]{--k:#7A3EC8}
+.kind[aria-pressed="true"]{background:var(--k);border-color:var(--k);color:#FFFFFF}
+.kind[aria-pressed="true"] svg{color:#FFFFFF}
+
+.banner{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between;background:var(--win);color:var(--win-ink);border-radius:var(--radius);padding:1rem 1.25rem;box-shadow:var(--shadow)}
+.banner .who{display:flex;gap:.75rem;align-items:center;font-size:1.125rem;font-weight:700;min-width:0}
+.banner .trophy{flex:none;width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--gold-ink);display:flex;align-items:center;justify-content:center}
+.banner .figs{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:baseline}
+.banner .big{font-size:1.75rem;font-weight:700}
+
+.offers{display:flex;flex-direction:column;gap:.875rem}
+.quick input{border-style:dashed;border-color:var(--accent);background:var(--accent-soft)}
+.quick input:focus{border-style:solid}
+.tip{margin:0;font-size:.875rem;color:var(--muted);line-height:1.7}
+.offer{display:flex;flex-wrap:wrap;gap:1rem 1.25rem;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem;transition:border-color .2s}
+.offer.best{border-color:var(--win)}
+.inputs{flex:999 1 460px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:.75rem;align-items:end}
+.inputs .wide{grid-column:1/-1;display:flex;gap:.75rem;align-items:flex-end}
+.inputs .wide .field{flex:1}
+.rank{flex:none;width:46px;height:46px;border-radius:12px;background:var(--surface-2);border:1.5px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:700}
+.offer.best .rank{background:var(--win);border-color:var(--win);color:var(--win-ink)}
+.offer.mid .rank{background:var(--mid-soft);border-color:var(--mid);color:var(--mid)}
+.offer.high .rank{background:var(--high-soft);border-color:var(--high);color:var(--high)}
+.units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.375rem}
+.unit{height:46px;border-radius:10px;border:1.5px solid var(--field);background:var(--surface);font-weight:600}
+.unit[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.result{flex:1 1 250px;min-width:0;display:flex;flex-direction:column;gap:.5rem;justify-content:space-between;background:var(--surface-2);border-radius:12px;padding:.875rem 1rem}
+.offer.best .result{background:var(--win-soft)}
+.offer.mid .result{background:var(--mid-soft)}
+.offer.high .result{background:var(--high-soft)}
+.row{display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center;justify-content:space-between}
+.tag{font-size:.875rem;font-weight:700;border-radius:999px;padding:.125rem .75rem;white-space:nowrap}
+.offer.best .tag{background:var(--win);color:var(--win-ink)}
+.offer.mid .tag{background:var(--surface);color:var(--mid)}
+.offer.high .tag{background:var(--surface);color:var(--high)}
+.price{display:flex;flex-wrap:wrap;gap:.375rem;align-items:baseline}
+.price b{font-size:2rem;line-height:1.2}
+.offer.best .price b{color:var(--win)}
+.offer.mid .price b{color:var(--mid)}
+.offer.high .price b{color:var(--high)}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:8px;width:0;border-radius:999px;background:var(--accent);transition:width .25s}
+.offer.best .bar i{background:var(--win)}.offer.mid .bar i{background:var(--mid)}.offer.high .bar i{background:var(--high)}
+.detail{font-size:.875rem;color:var(--muted)}
+
+.saved{display:flex;flex-direction:column;gap:.75rem}
+.item{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.875rem 1.125rem}
+.item .dot{flex:none;width:14px;height:14px;border-radius:50%}
+.item .txt{flex:999 1 260px;min-width:0;display:flex;gap:.75rem;align-items:center}
+.item .txt div{min-width:0;display:flex;flex-direction:column}
+.item .txt strong{font-size:1.0625rem}
+.item .txt span{font-size:.9375rem;color:var(--muted)}
+.item .ops{display:flex;gap:.5rem}
+</style>
+</head>
+<body>
+
+<header class="kit-bar">
+  <div class="wrap">
+    <div class="nav">
+      <a class="kit-ghost" href="../../index.html?hub=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>الأدوات</a>
+      <div class="tools-nav">
+      <button type="button" class="kit-ghost" data-kit-star="unit-price"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span>تثبيت</span></button>
+      <button type="button" class="kit-ghost" data-kit-theme><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>داكن</span></button>
+      </div>
+    </div>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/><path d="M8 21h8"/></svg>
+      </div>
+      <div>
+        <h1>مقارنة سعر الوحدة</h1>
+        <p>أدخل عروض المنتج نفسه بأحجامه المختلفة، ويُحسب سعر الوحدة لكل عرض بالدرهم.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="kit-main">
+  <div class="wrap">
+
+    <section class="panel setup">
+      <label class="field" style="flex:999 1 280px">
+        <span>اسم المنتج</span>
+        <input type="text" id="name" list="names" autocomplete="off" placeholder="مثال: زيت زيتون"><datalist id="names"></datalist><datalist id="labels"></datalist>
+      </label>
+      <div class="field" style="flex:1 1 320px">
+        <span>نوع الوحدة</span>
+        <div class="kinds" id="kinds">
+          <button type="button" class="kind" data-k="weight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><path d="M7.5 9h9l2.5 11H5z"/></svg>الوزن</button>
+          <button type="button" class="kind" data-k="volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>الحجم</button>
+          <button type="button" class="kind" data-k="count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>العدد</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner" id="banner" aria-live="polite" hidden>
+      <div class="who">
+        <span class="trophy" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4"/><path d="M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4"/><path d="M8.5 20h7"/></svg></span>
+        <span>الأرخص: <span id="bestLabel"></span></span>
+      </div>
+      <div class="figs">
+        <span><span class="num big" id="bestPrice"></span> <span id="bestUnit"></span></span>
+        <span id="saving"></span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="head">
+        <h2>العروض</h2>
+        <button type="button" class="btn small plain" id="sortBtn">ترتيب من الأرخص</button>
+      </div>
+      <p class="tip">للسرعة: اكتب العرض في «الإدخال السريع» بسطر واحد مثل <span class="num">6×330 مل 9</span> أو <span class="num">كيلو 12.5</span>. ويمكنك الإملاء بالميكروفون في لوحة المفاتيح، أو نسخ الأرقام من بطاقة السعر بميزة «النص المباشر» في الكاميرا.</p>
+      <div class="offers" id="offers"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="addBtn">إضافة عرض</button>
+        <button type="button" class="btn primary" id="saveBtn">حفظ المقارنة</button>
+        <button type="button" class="btn plain" id="resetBtn">مقارنة جديدة</button>
+      </div>
+      <p class="notice" id="notice" role="status" hidden></p>
+    </section>
+
+    <section class="section">
+      <h2>المقارنات المحفوظة</h2>
+      <p class="empty" id="noSaved">لا توجد مقارنات محفوظة بعد.</p>
+      <div class="saved" id="saved"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="kit-foot">النسخ الاحتياطي ونقل البيانات بين الأجهزة من قسم «بياناتي» في صفحة الأدوات.</footer>
+
+<script>
+(function () {
+  'use strict';
+  var db = Kit.store('unit-price');
+  var KINDS = Units.KINDS;
+  var TRASH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5"/><path d="M14 11v5"/></svg>';
+  var $ = function (id) { return document.getElementById(id); }, esc = Kit.esc, num = Kit.num;
+  var seq = 0, state = { name: '', kind: 'weight', rows: [], saved: [] };
+
+  function blank() { seq++; return { id: seq, quick: '', label: '', price: '', packs: '1', qty: '', unit: KINDS[state.kind].units[0].id }; }
+  var fmt = Units.fmt, trim = Units.trim;
+  function calc(r) { return Units.calc(r); }
+  function isEmpty(r) { return !r.price && !r.qty && !r.quick; }
+  function key(name) { return String(name || '').trim().replace(/\s+/g, ' '); }
+  var memory = db.get('memory', {}); // اسم المنتج ← نوع الوحدة
+  // إدخال سريع: يملأ الحقول من سطر واحد، ويغيّر نوع الوحدة إن لزم
+  function applyQuick(r, line) {
+    r.quick = line;
+    var p = Units.parse(line);
+    if (!p.ok) return;
+    if (p.kind !== state.kind) {
+      var others = state.rows.filter(function (x) { return x !== r; });
+      if (!others.every(isEmpty)) { say('هذا العرض بوحدة ' + KINDS[p.kind].label + ' والمقارنة الحالية بوحدة ' + KINDS[state.kind].label + '؛ قارن عروضًا من النوع نفسه.'); return; }
+      r.price = String(p.price); r.packs = String(p.packs); r.qty = String(p.qty); r.unit = p.unit;
+      setKind(p.kind, r); refocus('quick-' + r.id); return;
+    }
+    r.price = String(p.price); r.packs = String(p.packs); r.qty = String(p.qty); r.unit = p.unit;
+    var card = document.querySelector('.offer[data-id="' + r.id + '"]');
+    ['price', 'packs', 'qty'].forEach(function (f) { var el = card.querySelector('[data-f="' + f + '"]'); if (el) el.value = r[f]; });
+    Array.prototype.forEach.call(card.querySelectorAll('.unit'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-unit') === r.unit ? 'true' : 'false'); });
+  }
+  function refocus(id) { var el = $(id); if (el) { el.focus(); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } }
+  function setKind(k, keep) {
+    var olds = KINDS[state.kind].units, news = KINDS[k].units;
+    state.rows.forEach(function (r) {
+      if (r === keep) return;
+      var idx = 0; olds.forEach(function (u, i) { if (u.id === r.unit) idx = i; });
+      r.unit = news[Math.min(idx, news.length - 1)].id;
+    });
+    state.kind = k; renderKinds(); renderRows();
+  }
+  function renderLists() {
+    var names = {}, labels = {};
+    Object.keys(memory).forEach(function (n) { names[n] = 1; });
+    state.saved.forEach(function (s) { if (s.name !== 'مقارنة بلا اسم') names[s.name] = 1; (s.rows || []).forEach(function (r) { if (r.label && r.label.trim()) labels[r.label.trim()] = 1; }); });
+    $('names').innerHTML = Object.keys(names).map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+    $('labels').innerHTML = Object.keys(labels).map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+  }
+
+  function labelOf(r, i) { return r.label.trim() || ('العرض ' + (i + 1)); }
+  function say(m) { $('notice').textContent = m || ''; $('notice').hidden = !m; }
+  function valid(e) { return e && typeof e.name === 'string' && KINDS[e.kind] && Array.isArray(e.rows); }
+
+  // ترحيل بيانات النسخة المستقلة السابقة إن وُجدت على الموقع نفسه
+  function loadSaved() {
+    var list = db.get('saved', null);
+    if (list === null) {
+      list = [];
+      try { var old = JSON.parse(localStorage.getItem('unit-price-compare-v1') || '[]'); if (Array.isArray(old) && old.length) { list = old; db.set('saved', list); } } catch (e) {}
+    }
+    return Array.isArray(list) ? list.filter(valid) : [];
+  }
+
+  function renderKinds() {
+    document.documentElement.setAttribute('data-kind', state.kind);
+    Array.prototype.forEach.call(document.querySelectorAll('.kind'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-k') === state.kind ? 'true' : 'false');
+    });
+  }
+
+  function renderRows() {
+    var K = KINDS[state.kind];
+    $('offers').innerHTML = state.rows.map(function (r, i) {
+      var units = K.units.length > 1 ? '<div class="field"><span>الوحدة</span><div class="units">' + K.units.map(function (u) {
+        return '<button type="button" class="unit" data-unit="' + u.id + '" aria-pressed="' + (u.id === r.unit) + '">' + u.label + '</button>';
+      }).join('') + '</div></div>' : '';
+      return '<article class="offer" data-id="' + r.id + '">' +
+        '<div class="inputs">' +
+          '<div class="wide"><div class="rank num" aria-hidden="true">' + (i + 1) + '</div>' +
+          '<label class="field"><span>وصف العرض أو المتجر</span><input type="text" data-f="label" id="label-' + r.id + '" list="labels" autocomplete="off" value="' + esc(r.label) + '" placeholder="العرض ' + (i + 1) + '"></label></div>' +
+          '<label class="field quick" style="grid-column:1/-1"><span>إدخال سريع</span><input type="text" data-f="quick" id="quick-' + r.id + '" autocomplete="off" value="' + esc(r.quick || '') + '" placeholder="مثال: 6×330 مل 9"></label>' +
+          '<label class="field"><span>السعر (د.إ)</span><input type="text" class="n" inputmode="decimal" data-f="price" id="price-' + r.id + '" value="' + esc(r.price) + '" placeholder="0.00"></label>' +
+          '<label class="field"><span>عدد العبوات</span><input type="text" class="n" inputmode="numeric" data-f="packs" id="packs-' + r.id + '" value="' + esc(r.packs) + '" placeholder="1"></label>' +
+          '<label class="field"><span>' + K.qty + '</span><input type="text" class="n" inputmode="decimal" data-f="qty" id="qty-' + r.id + '" value="' + esc(r.qty) + '" placeholder="0"></label>' +
+          units +
+        '</div>' +
+        '<div class="result">' +
+          '<div class="row"><span class="lbl">سعر الوحدة</span><span class="tag" hidden></span></div>' +
+          '<div class="price"><b class="num up">—</b><span class="detail">د.إ / ' + K.base + '</span></div>' +
+          '<div class="bar"><i></i></div>' +
+          '<div class="row"><span class="detail info"></span><button type="button" class="icon-btn" data-del="1" aria-label="حذف العرض">' + TRASH + '</button></div>' +
+        '</div></article>';
+    }).join('');
+    update();
+  }
+
+  function update() {
+    var K = KINDS[state.kind];
+    var calcs = state.rows.map(function (r) { return calc(r); });
+    var ups = calcs.filter(function (c) { return c.ok; }).map(function (c) { return c.up; });
+    var best = ups.length ? Math.min.apply(null, ups) : NaN, worst = ups.length ? Math.max.apply(null, ups) : NaN;
+    var multi = ups.length > 1, sorted = ups.slice().sort(function (a, b) { return a - b; }), bestIdx = -1;
+    Array.prototype.forEach.call($('offers').children, function (el, i) {
+      var c = calcs[i], cls = '', tag = el.querySelector('.tag');
+      el.querySelector('.up').textContent = c.ok ? fmt(c.up) : '—';
+      var info = 'أدخل السعر والكمية';
+      if (c.ok) {
+        info = 'الإجمالي: ' + trim(c.total) + ' ' + K.base;
+        if (state.kind !== 'count') info += ' · ' + fmt(c.up / 10) + ' د.إ لكل 100 ' + K.units[0].label;
+      }
+      el.querySelector('.info').textContent = info;
+      el.querySelector('.bar i').style.width = c.ok ? Math.max(4, Math.round(c.up / worst * 100)) + '%' : '0';
+      el.querySelector('.rank').textContent = c.ok && multi ? (sorted.indexOf(c.up) + 1) : (i + 1);
+      tag.hidden = true;
+      if (multi && c.ok) {
+        tag.hidden = false;
+        if (c.up === best) { cls = 'best'; tag.textContent = 'الأرخص'; if (bestIdx < 0) bestIdx = i; }
+        else {
+          var pct = (c.up / best - 1) * 100;
+          cls = pct > 25 ? 'high' : 'mid';
+          tag.innerHTML = 'أغلى بنسبة <span class="num">+' + pct.toFixed(1) + '%</span>';
+        }
+      }
+      el.className = 'offer' + (cls ? ' ' + cls : '');
+    });
+    var show = multi && bestIdx >= 0;
+    $('banner').hidden = !show;
+    if (show) {
+      $('bestLabel').textContent = labelOf(state.rows[bestIdx], bestIdx);
+      $('bestPrice').textContent = fmt(best);
+      $('bestUnit').textContent = 'د.إ / ' + K.base;
+      $('saving').innerHTML = worst > best ? 'أقل من الأغلى بنسبة <b class="num">' + ((1 - best / worst) * 100).toFixed(1) + '%</b>' : '';
+    }
+  }
+
+  function summary() {
+    var best = null, bi = -1, n = 0;
+    state.rows.forEach(function (r, i) { var c = calc(r); if (c.ok) { n++; if (best === null || c.up < best) { best = c.up; bi = i; } } });
+    if (bi < 0) return null;
+    return 'الأرخص: ' + labelOf(state.rows[bi], bi) + ' — ' + fmt(best) + ' د.إ / ' + KINDS[state.kind].base + ' (عدد العروض: ' + n + ')';
+  }
+
+  function renderSaved() {
+    $('noSaved').hidden = state.saved.length > 0;
+    $('saved').innerHTML = state.saved.map(function (s) {
+      var k = KINDS[s.kind] || KINDS.weight;
+      return '<div class="item" data-id="' + esc(s.id) + '"><div class="txt"><span class="dot" style="background:' + k.color + '" aria-hidden="true"></span>' +
+        '<div><strong>' + esc(s.name) + '</strong><span>' + esc(s.summary) + '</span></div></div>' +
+        '<div class="ops"><button type="button" class="btn small" data-open="1">فتح</button><button type="button" class="btn small plain" data-rm="1">حذف</button></div></div>';
+    }).join('');
+  }
+  function persist() { return db.set('saved', state.saved) && db.persistent(); }
+  function rowById(id) { for (var i = 0; i < state.rows.length; i++) if (String(state.rows[i].id) === String(id)) return state.rows[i]; return null; }
+
+  $('name').addEventListener('input', function (e) {
+    state.name = e.target.value; say('');
+    var k = memory[key(state.name)];
+    if (k && KINDS[k] && k !== state.kind && state.rows.every(isEmpty)) setKind(k);
+  });
+  $('kinds').addEventListener('click', function (e) {
+    var b = e.target.closest('.kind'); if (!b) return;
+    var k = b.getAttribute('data-k'); if (k === state.kind) return;
+    say(''); setKind(k);
+  });
+  $('offers').addEventListener('input', function (e) {
+    var f = e.target.getAttribute('data-f'); if (!f) return;
+    var r = rowById(e.target.closest('.offer').getAttribute('data-id'));
+    if (!r) return;
+    say('');
+    if (f === 'quick') { applyQuick(r, e.target.value); update(); return; }
+    r[f] = e.target.value; update();
+  });
+  $('offers').addEventListener('click', function (e) {
+    var card = e.target.closest('.offer'); if (!card) return;
+    var r = rowById(card.getAttribute('data-id')); if (!r) return;
+    var u = e.target.closest('.unit');
+    if (u) {
+      r.unit = u.getAttribute('data-unit');
+      Array.prototype.forEach.call(card.querySelectorAll('.unit'), function (b) { b.setAttribute('aria-pressed', b === u ? 'true' : 'false'); });
+      update(); return;
+    }
+    if (e.target.closest('[data-del]')) {
+      state.rows = state.rows.filter(function (x) { return x !== r; });
+      if (!state.rows.length) state.rows = [blank()];
+      say(''); renderRows();
+    }
+  });
+  $('addBtn').addEventListener('click', function () {
+    var r = blank(); state.rows.push(r); say(''); renderRows();
+    var el = $('quick-' + r.id); if (el) el.focus();
+  });
+  $('sortBtn').addEventListener('click', function () {
+    state.rows = state.rows.map(function (r) { return { r: r, c: calc(r) }; })
+      .sort(function (a, b) { return (a.c.ok ? a.c.up : Infinity) - (b.c.ok ? b.c.up : Infinity); })
+      .map(function (x) { return x.r; });
+    renderRows();
+  });
+  $('resetBtn').addEventListener('click', function () {
+    state.name = ''; $('name').value = ''; state.rows = [blank(), blank()]; say(''); renderRows();
+  });
+  $('saveBtn').addEventListener('click', function () {
+    var s = summary();
+    if (!s) { say('أدخل سعرًا وكمية لعرض واحد على الأقل قبل الحفظ.'); return; }
+    state.saved.unshift({ id: Date.now(), name: state.name.trim() || 'مقارنة بلا اسم', kind: state.kind, summary: s,
+      rows: state.rows.map(function (r) { return { label: r.label, price: r.price, packs: r.packs, qty: r.qty, unit: r.unit }; }) });
+    if (key(state.name)) { memory[key(state.name)] = state.kind; db.set('memory', memory); }
+    var ok = persist(); renderSaved(); renderLists();
+    say(ok ? 'حُفظت المقارنة.' : 'حُفظت المقارنة لهذه الجلسة فقط؛ الجهاز يمنع التخزين الدائم. خذ نسخة احتياطية من صفحة الأدوات.');
+  });
+  $('saved').addEventListener('click', function (e) {
+    var it = e.target.closest('.item'); if (!it) return;
+    var id = it.getAttribute('data-id'), s = null;
+    state.saved.forEach(function (x) { if (String(x.id) === id) s = x; });
+    if (!s) return;
+    if (e.target.closest('[data-open]')) {
+      state.kind = s.kind; state.name = s.name === 'مقارنة بلا اسم' ? '' : s.name; $('name').value = state.name;
+      state.rows = s.rows.map(function (r) { seq++; return { id: seq, quick: '', label: r.label || '', price: r.price || '', packs: r.packs == null ? '1' : r.packs, qty: r.qty || '', unit: r.unit }; });
+      if (!state.rows.length) state.rows = [blank()];
+      say(''); renderKinds(); renderRows(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (e.target.closest('[data-rm]')) {
+      state.saved = state.saved.filter(function (x) { return x !== s; }); persist(); renderSaved();
+    }
+  });
+
+  state.saved = loadSaved();
+  state.rows = [blank(), blank()];
+  renderKinds(); renderRows(); renderSaved(); renderLists();
+  Kit.registerSW('../../sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

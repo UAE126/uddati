@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4F5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>دفتر أسعاري — عُدّتي</title>
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../core/kit.css">
+<script src="../../core/kit.js"></script>
+<script src="../../core/units.js"></script>
+<script src="../../core/vendor/html5-qrcode.min.js"></script>
+<style>
+:root{--accent:#9A3412;--accent-soft:#FBE7DA;--bar-a:#6B230C;--bar-b:#9A3412}
+:root[data-theme="dark"]{--accent:#FDBA74;--accent-ink:#2A1205;--accent-soft:#3A2010;--bar-a:#4A1A08;--bar-b:#7A2C10}
+
+.top-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:.75rem}
+.scan-btn{min-height:64px;font-size:1.0625rem}
+.scan-btn svg{width:26px;height:26px}
+.search{display:flex;gap:.5rem;align-items:flex-end}
+.search .field{flex:1}
+
+.products{display:flex;flex-direction:column;gap:.625rem}
+.prod{display:flex;gap:.875rem;align-items:center;width:100%;text-align:right;padding:.875rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);color:var(--ink)}
+.prod:hover{border-color:var(--accent)}
+.prod .dot{flex:none;width:12px;height:12px;border-radius:50%}
+.prod .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}
+.prod strong{font-size:1.0625rem}
+.prod .sub{font-size:.875rem;color:var(--muted)}
+.prod .best{flex:none;text-align:left;display:flex;flex-direction:column;align-items:flex-end}
+.prod .best b{font-size:1.125rem;color:var(--win)}
+.prod .best span{font-size:.8125rem;color:var(--muted)}
+
+.p-head{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+.p-title{display:flex;flex-direction:column;gap:.125rem;min-width:0}
+.p-title h2{font-size:1.375rem}
+.p-title span{font-size:.875rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(96px,100%),1fr));gap:.5rem}
+.stat{background:var(--surface-2);border-radius:12px;padding:.75rem .75rem;min-width:0;display:flex;flex-direction:column;gap:.125rem}
+.stat .lbl{white-space:normal}
+.stat b{font-size:1.25rem;line-height:1.3}
+.stat.best b{color:var(--win)}
+.stat small{font-size:.8125rem;color:var(--muted)}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:.75rem;align-items:end}
+.quick input{border-style:dashed;border-color:var(--accent);background:var(--accent-soft)}
+.quick input:focus{border-style:solid}
+input[type=date]{width:100%;height:46px;padding:0 .75rem;border:1.5px solid var(--field);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{min-height:40px;padding:0 .875rem;border-radius:999px;border:1.5px solid var(--field);background:var(--surface);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.preview{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;border-radius:12px;padding:.75rem 1rem;background:var(--surface-2)}
+.preview.good{background:var(--win-soft)}
+.preview.bad{background:var(--high-soft)}
+.preview .up{font-size:1.5rem;font-weight:700}
+.preview.good .up{color:var(--win)}
+.preview.bad .up{color:var(--high)}
+.verdict{font-weight:700;font-size:.9375rem}
+.preview.good .verdict{color:var(--win)}
+.preview.bad .verdict{color:var(--high)}
+
+.records{display:flex;flex-direction:column;gap:.5rem}
+.rec{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.rec .who{flex:999 1 220px;min-width:0;display:flex;flex-direction:column}
+.rec .who strong{font-size:1rem}
+.rec .who span{font-size:.875rem;color:var(--muted)}
+.rec .val{display:flex;gap:.75rem;align-items:center}
+.rec .val b{font-size:1.125rem}
+.badge{font-size:.8125rem;font-weight:700;border-radius:999px;padding:.125rem .625rem;white-space:nowrap}
+.badge.good{background:var(--win-soft);color:var(--win)}
+.badge.bad{background:var(--high-soft);color:var(--high)}
+.badge.mid{background:var(--surface-2);color:var(--muted)}
+
+.scanner{display:flex;flex-direction:column;gap:.75rem}
+#reader{width:100%;max-width:520px;margin:0 auto;border-radius:12px;overflow:hidden;background:#000;min-height:220px}
+#reader video{width:100%!important;height:auto!important;display:block}
+.danger{border-color:var(--high)!important;color:var(--high)!important}
+.confirm{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;padding:.75rem 1rem;border-radius:12px;background:var(--high-soft)}
+.confirm p{margin:0;font-weight:600;color:var(--high);flex:1 1 200px}
+</style>
+</head>
+<body>
+
+<header class="kit-bar">
+  <div class="wrap">
+    <div class="nav">
+      <a class="kit-ghost" href="../../index.html?hub=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>الأدوات</a>
+      <div class="tools-nav">
+        <button type="button" class="kit-ghost" data-kit-star="price-book"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span>تثبيت</span></button>
+        <button type="button" class="kit-ghost" data-kit-theme><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>داكن</span></button>
+      </div>
+    </div>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14"/><path d="M7 5v14"/><path d="M11 5v14"/><path d="M14 5v14"/><path d="M18 5v14"/><path d="M20 5v14"/></svg>
+      </div>
+      <div>
+        <h1>دفتر أسعاري</h1>
+        <p>امسح الباركود فتعرف آخر سعر دفعته، وأين وجدت أرخص سعر، وهل العرض الحالي جيد.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="kit-main">
+  <div class="wrap">
+
+    <!-- الماسح -->
+    <section class="panel scanner" id="scanView" hidden>
+      <div class="head">
+        <h2>مسح الباركود</h2>
+        <button type="button" class="btn small plain" id="scanClose">إغلاق</button>
+      </div>
+      <div id="reader"></div>
+      <p class="notice" id="scanNotice" hidden></p>
+      <div class="form-grid">
+        <label class="field"><span>أو اكتب رقم الباركود</span><input type="text" class="n" inputmode="numeric" id="manualCode" autocomplete="off" placeholder="6291234567890"></label>
+        <button type="button" class="btn" id="manualGo">بحث</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn plain" id="photoBtn">التقاط صورة للباركود بدل البث المباشر</button>
+        <input type="file" id="photoFile" accept="image/*" capture="environment" hidden>
+      </div>
+    </section>
+
+    <!-- القائمة -->
+    <div id="listView" class="section">
+      <div class="top-actions">
+        <button type="button" class="btn primary scan-btn" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8"/><path d="M10 8v8"/><path d="M13 8v8"/><path d="M17 8v8"/></svg>مسح باركود</button>
+        <button type="button" class="btn scan-btn" id="newBtn">منتج بلا باركود</button>
+      </div>
+      <section class="panel section">
+        <label class="field"><span>بحث بالاسم أو الباركود</span><input type="text" id="search" autocomplete="off" placeholder="مثال: أرز"></label>
+        <div class="products" id="products"></div>
+        <p class="empty" id="noProducts">لا توجد منتجات بعد. امسح باركود منتج أو أضف منتجًا بلا باركود.</p>
+        <div class="actions" id="addFromSearch" hidden><button type="button" class="btn small" id="addFromSearchBtn"></button></div>
+      </section>
+    </div>
+
+    <!-- منتج جديد -->
+    <section class="panel section" id="newView" hidden>
+      <div class="head"><h2>منتج جديد</h2><button type="button" class="btn small plain" data-back>رجوع</button></div>
+      <div class="form-grid">
+        <label class="field"><span>اسم المنتج</span><input type="text" id="newName" list="pnames" autocomplete="off" placeholder="مثال: أرز بسمتي 5 كغ"></label>
+        <label class="field"><span>الباركود (اختياري)</span><input type="text" class="n" inputmode="numeric" id="newCode" autocomplete="off" placeholder="—"></label>
+      </div>
+      <div class="actions"><button type="button" class="btn primary" id="createBtn">إنشاء ثم إضافة السعر</button></div>
+      <p class="notice" id="newNotice" hidden></p>
+    </section>
+
+    <!-- منتج -->
+    <div id="prodView" class="section" hidden>
+      <section class="panel section">
+        <div class="p-head">
+          <div class="p-title"><h2 id="pName"></h2><span id="pMeta"></span></div>
+          <button type="button" class="btn small plain" data-back>كل المنتجات</button>
+        </div>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="panel section">
+        <h2>سعر جديد</h2>
+        <div class="form-grid">
+          <label class="field quick" style="grid-column:1/-1"><span>العرض في سطر واحد</span><input type="text" id="recLine" autocomplete="off" placeholder="مثال: 5 كغ 30 أو 6×330 مل 9"></label>
+          <label class="field"><span>المتجر</span><input type="text" id="recStore" list="stores" autocomplete="off" placeholder="مثال: لولو"></label>
+          <label class="field"><span>التاريخ</span><input type="date" id="recDate"></label>
+        </div>
+        <div class="chips" id="storeChips"></div>
+        <div class="preview" id="preview" aria-live="polite" hidden>
+          <div><span class="num up" id="pvUp"></span> <span id="pvUnit"></span></div>
+          <span class="verdict" id="pvVerdict"></span>
+        </div>
+        <div class="actions"><button type="button" class="btn primary" id="recSave">حفظ السعر</button></div>
+        <p class="notice" id="recNotice" role="status" hidden></p>
+        <p class="detail" style="margin:0;font-size:.875rem;color:var(--muted)">يمكنك الإملاء بالميكروفون في لوحة المفاتيح، أو نسخ الأرقام من بطاقة السعر بميزة «النص المباشر» في الكاميرا.</p>
+      </section>
+
+      <section class="section">
+        <h2>السجل</h2>
+        <div class="records" id="records"></div>
+        <p class="empty" id="noRecords">لا أسعار مسجلة لهذا المنتج بعد.</p>
+      </section>
+
+      <section class="panel section">
+        <h2>إعدادات المنتج</h2>
+        <div class="form-grid">
+          <label class="field"><span>الاسم</span><input type="text" id="editName" autocomplete="off"></label>
+          <label class="field"><span>الباركود</span><input type="text" class="n" inputmode="numeric" id="editCode" autocomplete="off" placeholder="—"></label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="editSave">حفظ التعديل</button>
+          <button type="button" class="btn plain danger" id="delAsk">حذف المنتج</button>
+        </div>
+        <div class="confirm" id="delConfirm" hidden>
+          <p>سيُحذف المنتج وكل أسعاره المسجلة نهائيًا.</p>
+          <button type="button" class="btn small primary" id="delYes" style="background:var(--high);border-color:var(--high);color:#FFFFFF">تأكيد الحذف</button>
+          <button type="button" class="btn small plain" id="delNo">إلغاء</button>
+        </div>
+        <p class="notice" id="editNotice" role="status" hidden></p>
+      </section>
+    </div>
+
+    <datalist id="stores"></datalist>
+    <datalist id="pnames"></datalist>
+  </div>
+</main>
+
+<footer class="kit-foot">البيانات على هذا الجهاز فقط. النسخ الاحتياطي ونقل البيانات من قسم «بياناتي» في صفحة الأدوات.</footer>
+
+<script>
+(function () {
+  'use strict';
+  var db = Kit.store('price-book');
+  var KINDS = Units.KINDS, esc = Kit.esc, fmt = Units.fmt;
+  var $ = function (id) { return document.getElementById(id); };
+  var products = db.get('products', []), records = db.get('records', []);
+  var current = null, scanner = null, scanning = false, pendingCode = '';
+
+  function save() { return db.set('products', products) && db.set('records', records); }
+  function newId() { return Date.now() + Math.floor(Math.random() * 1000); }
+  function show(id, msg) { var n = $(id); n.textContent = msg || ''; n.hidden = !msg; }
+  function canon(code) { var c = String(code || '').replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); }).replace(/\D/g, ''); return c.length === 12 ? '0' + c : c; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function dateLabel(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; }
+  function recsOf(pid) { return records.filter(function (r) { return r.productId === pid; }).sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || b.id - a.id; }); }
+  function upOf(r) { return Units.calc(r).up; }
+  function statsOf(pid) {
+    var rs = recsOf(pid).filter(function (r) { return isFinite(upOf(r)); });
+    if (!rs.length) return null;
+    var ups = rs.map(upOf), sum = ups.reduce(function (a, b) { return a + b; }, 0);
+    var bi = ups.indexOf(Math.min.apply(null, ups));
+    return { n: rs.length, avg: sum / rs.length, min: ups[bi], minRec: rs[bi], last: rs[0], lastUp: ups[0] };
+  }
+  function baseLabel(kind) { return kind ? 'د.إ / ' + KINDS[kind].base : ''; }
+  function judge(up, st) {
+    if (!st) return { cls: '', text: 'أول سعر لهذا المنتج' };
+    if (up <= st.min + 1e-9) return { cls: 'good', text: 'أفضل سعر سجلته' };
+    var pct = (up / st.avg - 1) * 100;
+    if (Math.abs(pct) < 1) return { cls: '', text: 'مساوٍ لمتوسطك تقريبًا' };
+    return pct < 0 ? { cls: 'good', text: 'أقل من متوسطك بـ ' + Math.abs(pct).toFixed(1) + '%' }
+                   : { cls: 'bad', text: 'أعلى من متوسطك بـ ' + pct.toFixed(1) + '%' };
+  }
+  function storesRanked() {
+    var c = {};
+    records.slice().sort(function (a, b) { return b.id - a.id; }).forEach(function (r, i) { var s = (r.store || '').trim(); if (s) c[s] = (c[s] || 0) + 100 - Math.min(i, 99); });
+    return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
+  }
+
+  // —— التنقل بين الشاشات ——
+  function view(name) {
+    ['listView', 'newView', 'prodView'].forEach(function (v) { $(v).hidden = v !== name; });
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-back]')) { current = null; renderList(); view('listView'); } });
+
+  // —— القائمة ——
+  function renderList() {
+    var q = $('search').value.trim(), qc = canon(q);
+    var list = products.filter(function (p) {
+      if (!q) return true;
+      return p.name.indexOf(q) >= 0 || (qc.length >= 3 && canon(p.barcode).indexOf(qc) >= 0);
+    }).map(function (p) { var st = statsOf(p.id); return { p: p, st: st, t: st ? st.last.id : p.id }; })
+      .sort(function (a, b) { return b.t - a.t; });
+    $('products').innerHTML = list.map(function (x) {
+      var p = x.p, st = x.st, k = p.kind ? KINDS[p.kind] : null;
+      return '<button type="button" class="prod" data-pid="' + p.id + '">' +
+        '<span class="dot" style="background:' + (k ? k.color : 'var(--field)') + '" aria-hidden="true"></span>' +
+        '<span class="txt"><strong>' + esc(p.name) + '</strong><span class="sub">' +
+          (st ? 'آخر سعر: ' + esc(st.last.store || '—') + ' · ' + dateLabel(st.last.date) + ' · ' + st.n + ' سجل' : 'لا أسعار بعد') +
+          (p.barcode ? ' · <span class="num">' + esc(p.barcode) + '</span>' : '') + '</span></span>' +
+        (st ? '<span class="best"><b class="num">' + fmt(st.min) + '</b><span>أقل ' + baseLabel(p.kind) + '</span></span>' : '') +
+        '</button>';
+    }).join('');
+    $('noProducts').hidden = products.length > 0;
+    var allDigits = /^\d{8,14}$/.test(qc);
+    $('addFromSearch').hidden = !(q && !list.length);
+    $('addFromSearchBtn').textContent = allDigits ? 'إضافة منتج بالباركود ' + qc : 'إضافة منتج باسم «' + q + '»';
+    $('pnames').innerHTML = products.map(function (p) { return '<option value="' + esc(p.name) + '"></option>'; }).join('');
+  }
+  $('search').addEventListener('input', renderList);
+  $('products').addEventListener('click', function (e) { var b = e.target.closest('[data-pid]'); if (b) openProduct(Number(b.getAttribute('data-pid'))); });
+  $('addFromSearchBtn').addEventListener('click', function () {
+    var q = $('search').value.trim(), qc = canon(q);
+    if (/^\d{8,14}$/.test(qc)) startNew('', qc); else startNew(q, '');
+  });
+  $('newBtn').addEventListener('click', function () { startNew('', ''); });
+
+  // —— منتج جديد ——
+  function startNew(name, code) {
+    $('newName').value = name; $('newCode').value = code; show('newNotice', '');
+    view('newView'); setTimeout(function () { $('newName').focus(); }, 50);
+  }
+  $('createBtn').addEventListener('click', function () {
+    var name = $('newName').value.trim(), code = canon($('newCode').value);
+    if (!name) { show('newNotice', 'اكتب اسم المنتج.'); return; }
+    if (code) { var dup = byCode(code); if (dup) { show('newNotice', 'هذا الباركود مسجل لمنتج «' + dup.name + '».'); return; } }
+    var p = { id: newId(), name: name, barcode: code, kind: null };
+    products.push(p); save(); openProduct(p.id);
+  });
+  function byCode(code) { var c = canon(code); if (!c) return null; for (var i = 0; i < products.length; i++) if (canon(products[i].barcode) === c) return products[i]; return null; }
+
+  // —— المنتج ——
+  function openProduct(pid) {
+    current = products.filter(function (p) { return p.id === pid; })[0]; if (!current) return;
+    $('recLine').value = ''; $('recStore').value = ''; $('recDate').value = today();
+    show('recNotice', ''); show('editNotice', ''); $('delConfirm').hidden = true;
+    renderProduct(); view('prodView');
+    setTimeout(function () { $('recLine').focus(); }, 50);
+  }
+  function renderProduct() {
+    var p = current, st = statsOf(p.id), k = p.kind;
+    $('pName').textContent = p.name;
+    $('pMeta').innerHTML = (p.barcode ? 'الباركود: <span class="num">' + esc(p.barcode) + '</span>' : 'بلا باركود') + (k ? ' · ' + KINDS[k].label : '');
+    $('editName').value = p.name; $('editCode').value = p.barcode || '';
+    $('stats').innerHTML = st ? (
+      '<div class="stat best"><span class="lbl">أقل سعر</span><b class="num">' + fmt(st.min) + '</b><small>' + baseLabel(k) + ' · ' + esc(st.minRec.store || '—') + ' · ' + dateLabel(st.minRec.date) + '</small></div>' +
+      '<div class="stat"><span class="lbl">المتوسط</span><b class="num">' + fmt(st.avg) + '</b><small>' + baseLabel(k) + ' · من ' + st.n + ' سجل</small></div>' +
+      '<div class="stat"><span class="lbl">آخر سعر</span><b class="num">' + fmt(st.lastUp) + '</b><small>' + baseLabel(k) + ' · ' + esc(st.last.store || '—') + ' · ' + dateLabel(st.last.date) + '</small></div>'
+    ) : '<p class="empty">أضف أول سعر لهذا المنتج لتظهر المقارنات.</p>';
+    var rs = recsOf(p.id);
+    $('records').innerHTML = rs.map(function (r) {
+      var up = upOf(r), j = st ? judge(up, { min: st.min, avg: st.avg }) : { cls: '', text: '' };
+      var cls = j.cls || 'mid', tag = !st ? '' : up <= st.min + 1e-9 ? 'الأقل' : (j.cls === 'bad' ? 'أعلى من المتوسط' : (j.cls === 'good' ? 'أقل من المتوسط' : 'متوسط'));
+      return '<div class="rec"><div class="who"><strong>' + esc(r.store || 'متجر غير محدد') + '</strong><span>' + dateLabel(r.date) + ' · ' + esc(Units.describe(r)) + ' بـ <span class="num">' + Units.trim(Number(r.price)) + '</span> د.إ</span></div>' +
+        '<div class="val"><b class="num">' + fmt(up) + '</b><span class="badge ' + cls + '">' + tag + '</span>' +
+        '<button type="button" class="icon-btn" data-del="' + r.id + '" aria-label="حذف هذا السعر"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button></div></div>';
+    }).join('');
+    $('noRecords').hidden = rs.length > 0;
+    var ranked = storesRanked();
+    $('stores').innerHTML = ranked.map(function (s) { return '<option value="' + esc(s) + '"></option>'; }).join('');
+    $('storeChips').innerHTML = ranked.slice(0, 6).map(function (s) { return '<button type="button" class="chip" data-store="' + esc(s) + '" aria-pressed="' + ($('recStore').value.trim() === s) + '">' + esc(s) + '</button>'; }).join('');
+    preview();
+  }
+  function preview() {
+    var p = Units.parse($('recLine').value), pv = $('preview');
+    if (!p.ok) { pv.hidden = true; return null; }
+    var r = { price: p.price, packs: p.packs, qty: p.qty, unit: p.unit }, up = upOf(r);
+    if (current.kind && p.kind !== current.kind) {
+      pv.hidden = false; pv.className = 'preview bad';
+      $('pvUp').textContent = ''; $('pvUnit').textContent = '';
+      $('pvVerdict').textContent = 'هذا المنتج يُقاس بوحدة ' + KINDS[current.kind].label + '، والسطر بوحدة ' + KINDS[p.kind].label + '.';
+      return null;
+    }
+    var j = judge(up, statsOf(current.id));
+    pv.hidden = false; pv.className = 'preview' + (j.cls ? ' ' + j.cls : '');
+    $('pvUp').textContent = fmt(up); $('pvUnit').textContent = baseLabel(p.kind) + ' · ' + Units.describe(r);
+    $('pvVerdict').textContent = j.text;
+    return r;
+  }
+  $('recLine').addEventListener('input', function () { show('recNotice', ''); preview(); });
+  $('recStore').addEventListener('input', function () { Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-store') === $('recStore').value.trim() ? 'true' : 'false'); }); });
+  $('storeChips').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-store]'); if (!c) return;
+    $('recStore').value = c.getAttribute('data-store'); $('recStore').dispatchEvent(new Event('input'));
+  });
+  $('recSave').addEventListener('click', function () {
+    var r = preview();
+    if (!r) { show('recNotice', $('recLine').value.trim() ? 'لم أفهم السطر. اكتب الكمية بوحدتها ثم السعر، مثل: 5 كغ 30' : 'اكتب العرض أولًا، مثل: 5 كغ 30'); return; }
+    var kind = Units.kindOf(r.unit);
+    if (!current.kind) current.kind = kind;
+    records.push({ id: newId(), productId: current.id, store: $('recStore').value.trim(), price: r.price, packs: r.packs, qty: r.qty, unit: r.unit, date: $('recDate').value || today() });
+    var ok = save();
+    $('recLine').value = '';
+    renderProduct();
+    show('recNotice', ok ? 'حُفظ السعر.' : 'حُفظ لهذه الجلسة فقط؛ الجهاز يمنع التخزين الدائم.');
+  });
+  $('records').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var id = Number(b.getAttribute('data-del'));
+    records = records.filter(function (r) { return r.id !== id; });
+    if (!recsOf(current.id).length) current.kind = null;
+    save(); renderProduct();
+  });
+  $('editSave').addEventListener('click', function () {
+    var name = $('editName').value.trim(), code = canon($('editCode').value);
+    if (!name) { show('editNotice', 'الاسم لا يكون فارغًا.'); return; }
+    var dup = code && byCode(code); if (dup && dup !== current) { show('editNotice', 'هذا الباركود مسجل لمنتج «' + dup.name + '».'); return; }
+    current.name = name; current.barcode = code; save(); renderProduct(); show('editNotice', 'حُفظ التعديل.');
+  });
+  $('delAsk').addEventListener('click', function () { $('delConfirm').hidden = false; });
+  $('delNo').addEventListener('click', function () { $('delConfirm').hidden = true; });
+  $('delYes').addEventListener('click', function () {
+    var id = current.id;
+    products = products.filter(function (p) { return p.id !== id; });
+    records = records.filter(function (r) { return r.productId !== id; });
+    save(); current = null; renderList(); view('listView');
+  });
+
+  // —— الباركود ——
+  function handleCode(raw) {
+    var code = canon(raw); if (!code) return;
+    stopScan();
+    var p = byCode(code);
+    if (p) openProduct(p.id); else startNew('', code);
+  }
+  function openScanner() {
+    $('scanView').hidden = false; show('scanNotice', ''); $('manualCode').value = '';
+    window.scrollTo(0, 0);
+    if (typeof Html5Qrcode === 'undefined') { show('scanNotice', 'تعذّر تحميل قارئ الباركود؛ اكتب الرقم يدويًا.'); return; }
+    try {
+      var F = Html5QrcodeSupportedFormats;
+      scanner = scanner || new Html5Qrcode('reader', { verbose: false, formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+      scanner.start({ facingMode: 'environment' }, { fps: 12, qrbox: function (w, h) { var bw = Math.min(320, Math.floor(w * 0.85)); return { width: bw, height: Math.floor(bw * 0.5) }; } },
+        function (text) { handleCode(text); }, function () {})
+        .then(function () { scanning = true; })
+        .catch(function () { show('scanNotice', 'لم أتمكن من تشغيل الكاميرا. اسمح للتطبيق باستخدامها، أو التقط صورة للباركود، أو اكتب الرقم.'); });
+    } catch (err) { show('scanNotice', 'لم أتمكن من تشغيل الكاميرا؛ استخدم الصورة أو اكتب الرقم.'); }
+  }
+  function stopScan() {
+    $('scanView').hidden = true;
+    if (scanner && scanning) { scanning = false; scanner.stop().catch(function () {}); }
+  }
+  $('scanBtn').addEventListener('click', openScanner);
+  $('scanClose').addEventListener('click', stopScan);
+  $('manualGo').addEventListener('click', function () { var c = canon($('manualCode').value); if (c.length < 6) { show('scanNotice', 'رقم الباركود قصير جدًا.'); return; } handleCode(c); });
+  $('manualCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('manualGo').click(); });
+  $('photoBtn').addEventListener('click', function () { $('photoFile').click(); });
+  $('photoFile').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var go = function () {
+      var reader = scanner || new Html5Qrcode('reader', { verbose: false });
+      scanner = reader;
+      reader.scanFile(f, false).then(function (text) { handleCode(text); })
+        .catch(function () { show('scanNotice', 'لم أجد باركود واضحًا في الصورة. قرّب الكاميرا واجعل الخطوط أفقية وواضحة.'); });
+      e.target.value = '';
+    };
+    if (scanner && scanning) { scanning = false; scanner.stop().then(go).catch(go); } else go();
+  });
+
+  // البدء: دعم ?code= للفتح المباشر على منتج
+  renderList();
+  var m = /[?&]code=(\d+)/.exec(location.search);
+  if (m) handleCode(m[1]);
+  Kit.registerSW('../../sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
