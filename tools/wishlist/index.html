@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4F5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>قائمة رغباتي — عُدّتي</title>
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../core/kit.css">
+<script src="../../core/kit.js"></script>
+<script src="../../core/sync-config.js"></script>
+<style>
+:root{--accent:#6B3A86;--accent-soft:#EFE4F5;--bar-a:#45235A;--bar-b:#6B3A86}
+:root[data-theme="dark"]{--accent:#CDA6E6;--accent-ink:#2A1238;--accent-soft:#33203F;--bar-a:#2E1840;--bar-b:#4E2A66}
+
+.sync{display:flex;align-items:center;justify-content:space-between;gap:.75rem;font-size:.875rem;color:var(--muted)}
+.sync .icon-btn{width:44px;height:44px}
+.sync.err{color:var(--high)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:.75rem;align-items:end}
+input[type=url]{width:100%;height:46px;padding:0 .75rem;border:1.5px solid var(--field);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:1rem;direction:ltr;text-align:left}
+
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.625rem}
+.item-head{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start}
+.item-title{font-weight:700;font-size:1rem;overflow-wrap:anywhere;min-width:0}
+.store{font-size:.75rem;font-weight:700;border-radius:999px;padding:.125rem .5rem;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.badge{font-size:.8125rem;font-weight:700;border-radius:999px;padding:.25rem .75rem;white-space:nowrap}
+.b-great{background:var(--win-soft);color:var(--win-ink, var(--win))}
+.b-good{background:var(--win-soft);color:var(--ink)}
+.b-normal{background:var(--surface-2);color:var(--ink)}
+.b-high{background:var(--high-soft);color:var(--ink)}
+.b-new{background:var(--mid-soft);color:var(--ink)}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.pr{background:var(--surface-2);border-radius:10px;padding:.5rem .625rem;display:flex;flex-direction:column;min-width:0}
+.pr span{font-size:.75rem;color:var(--muted)}
+.pr b{font-size:1.125rem;overflow-wrap:anywhere}
+.spark{width:100%;height:56px;display:block}
+.spark polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.spark line{stroke:var(--mid);stroke-width:1;stroke-dasharray:4 3}
+.reason{font-size:.9375rem;line-height:1.7;margin:0}
+.rec{font-weight:700}
+.item-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.item-actions a{color:var(--accent);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.tag.wait{font-size:.75rem;font-weight:700;border-radius:999px;padding:.0625rem .5rem;background:var(--mid-soft);color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="kit-bar">
+  <div class="wrap">
+    <div class="nav">
+      <a class="kit-ghost" href="../../index.html?hub=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>الأدوات</a>
+      <div class="tools-nav">
+        <button type="button" class="kit-ghost" data-kit-star="wishlist"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span>تثبيت</span></button>
+        <button type="button" class="kit-ghost" data-kit-theme><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>داكن</span></button>
+      </div>
+    </div>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 5.4a5 5 0 0 0-7.1 0L12 6.9l-1.5-1.5a5 5 0 0 0-7.1 7.1L12 21l8.6-8.5a5 5 0 0 0 0-7.1z"/></svg>
+      </div>
+      <div>
+        <h1>قائمة رغباتي</h1>
+        <p>أسعار ما تنوي شراءه من أمازون الإمارات وعلي إكسبريس، مع حكم: هل السعر جيد الآن؟</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="kit-main">
+  <div class="wrap">
+
+    <section class="panel section">
+      <div class="sync" id="sync" role="status">
+        <span id="syncText">جارٍ جلب آخر الأسعار…</span>
+        <button type="button" class="icon-btn" id="refresh" aria-label="تحديث الأسعار"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
+      </div>
+      <h2>إضافة منتج</h2>
+      <div class="form-grid">
+        <label class="field"><span>رابط المنتج من أمازون الإمارات أو علي إكسبريس</span><input type="url" id="wUrl" inputmode="url" autocomplete="off" placeholder="https://www.amazon.ae/..."></label>
+        <label class="field"><span>السعر الذي تريد الشراء عنده (اختياري، د.إ)</span><input type="text" class="n" inputmode="decimal" id="wTarget" placeholder="مثال: 650"></label>
+      </div>
+      <div class="actions"><button type="button" class="btn primary" id="wSave">إضافة وإرسال</button></div>
+      <p class="notice" id="notice" role="status" hidden></p>
+    </section>
+
+    <section class="section">
+      <h2>المنتجات المراقبة</h2>
+      <div id="list" class="section"></div>
+      <p class="empty" id="empty">لا منتجات بعد. الصق رابط منتج تنوي شراءه، فيُفحص سعره كل صباح.</p>
+    </section>
+
+  </div>
+</main>
+
+<footer class="kit-foot">تُفحص الأسعار كل صباح الساعة 7:55، ويصلك سطر في إشعار الصباح عند انخفاض واضح أو بلوغ سعرك المستهدف. السجل يبدأ من يوم الإضافة، فيقوى الحكم مع الأيام.</footer>
+
+<script>
+(function () {
+  'use strict';
+  var db = Kit.store('wishlist');
+  var esc = Kit.esc, num = Kit.num;
+  var $ = function (id) { return document.getElementById(id); };
+  var CFG = window.UDDATI_SYNC || {};
+  var remote = db.get('remote', null);
+  var pending = db.get('pending', []);   // [{action:'add'|'remove', id, url, target}]
+  var BADGE = { 'ممتاز': 'b-great', 'جيد': 'b-good', 'عادي': 'b-normal', 'مرتفع': 'b-high' };
+  var STORE = { amazon: 'أمازون الإمارات', aliexpress: 'علي إكسبريس' };
+
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function say(m) { $('notice').textContent = m || ''; $('notice').hidden = !m; }
+  function stamp(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.getDate() + '/' + (d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function storeOf(url) {
+    var h = ''; try { h = new URL(url).hostname.toLowerCase(); } catch (e) { return ''; }
+    if (/(^|\.)amazon\.ae$/.test(h) || h === 'amzn.eu' || h === 'amzn.to' || h === 'a.co') return 'amazon';
+    if (/(^|\.)aliexpress\.(com|us|ru)$/.test(h) || /(^|\.)ali\.ski$/.test(h)) return 'aliexpress';
+    return '';
+  }
+
+  function syncLine(err) {
+    $('sync').classList.toggle('err', !!err);
+    var base = remote ? 'آخر فحص: ' + stamp(remote.updated) : 'لم تصل أسعار بعد.';
+    $('syncText').textContent = err ? (remote ? base + ' — ' + err : err) : base;
+  }
+  function prune() {
+    if (!remote) return;
+    var have = {}; (remote.items || []).forEach(function (i) { have[i.id] = 1; });
+    var before = pending.length;
+    pending = pending.filter(function (p) { return p.action === 'add' ? !have[p.id] : !!have[p.id]; });
+    if (pending.length !== before) db.set('pending', pending);
+  }
+  function pull() {
+    if (!CFG.wishUrl) { syncLine('لم يُضبط رابط البيانات بعد.'); return; }
+    $('refresh').disabled = true;
+    fetch(CFG.wishUrl + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (r.status === 404) return { items: [] }; if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (j) { if (!j || !Array.isArray(j.items)) throw new Error('bad'); remote = j; db.set('remote', j); prune(); syncLine(); render(); })
+      .catch(function () { syncLine(navigator.onLine === false ? 'لا اتصال؛ تُعرض آخر نسخة محفوظة.' : 'تعذّر الجلب؛ تُعرض آخر نسخة محفوظة.'); })
+      .then(function () { $('refresh').disabled = false; });
+  }
+  $('refresh').addEventListener('click', pull);
+
+  function send(p) {
+    var lines = ['UDDATI-WATCH v1', 'action=' + p.action, 'id=' + p.id];
+    if (p.action === 'add') { lines.push('url=' + p.url); if (p.target) lines.push('target=' + p.target); }
+    location.href = 'mailto:' + encodeURIComponent(CFG.manualEmail || '') + '?subject=' + encodeURIComponent('UDDATI-WATCH ' + p.id) + '&body=' + encodeURIComponent(lines.join('\n'));
+  }
+  $('wSave').addEventListener('click', function () {
+    var url = $('wUrl').value.trim(), store = storeOf(url);
+    var t = $('wTarget').value.trim() ? Math.round(num($('wTarget').value) * 100) / 100 : '';
+    if (!store) { say('الصق رابط منتج من أمازون الإمارات أو علي إكسبريس.'); return; }
+    if (t !== '' && !(t > 0)) { say('السعر المستهدف رقم أكبر من صفر، أو اتركه فارغًا.'); return; }
+    var active = items().filter(function (i) { return !i.removed; }).length;
+    if (active >= 10) { say('القائمة ممتلئة (10 منتجات). احذف منتجًا قبل الإضافة.'); return; }
+    var p = { action: 'add', id: 'w' + Date.now().toString(36), url: url, target: t, store: store };
+    pending.push(p); db.set('pending', pending);
+    $('wUrl').value = ''; $('wTarget').value = '';
+    render();
+    say('حُفظ المنتج هنا. اضغط «إرسال» في نافذة البريد ليبدأ فحص سعره من صباح الغد.');
+    send(p);
+  });
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    if (!b.hasAttribute('data-arm')) { b.setAttribute('data-arm', '1'); b.textContent = 'تأكيد الحذف'; return; }
+    var id = b.getAttribute('data-del');
+    var local = pending.some(function (p) { return p.action === 'add' && p.id === id; });
+    if (local) pending = pending.filter(function (p) { return p.id !== id; });
+    else pending.push({ action: 'remove', id: id });
+    db.set('pending', pending); render();
+    if (!local) { say('أُزيل المنتج هنا. اضغط «إرسال» في نافذة البريد ليتوقف فحصه.'); send({ action: 'remove', id: id }); }
+  });
+
+  function items() {
+    var removed = {}; pending.forEach(function (p) { if (p.action === 'remove') removed[p.id] = 1; });
+    var list = ((remote && remote.items) || []).filter(function (i) { return !removed[i.id]; });
+    return list.concat(pending.filter(function (p) { return p.action === 'add'; }).map(function (p) {
+      return { id: p.id, url: p.url, store: p.store, target: p.target, waiting: true };
+    }));
+  }
+  function spark(h, target) {
+    if (!Array.isArray(h) || h.length < 2) return '';
+    var vals = h.map(function (x) { return Number(x[1]); }).filter(function (v) { return v > 0; });
+    if (vals.length < 2) return '';
+    var lo = Math.min.apply(null, vals.concat(target > 0 ? [target] : [])), hi = Math.max.apply(null, vals.concat(target > 0 ? [target] : []));
+    var W = 300, H = 56, pd = 4, span = hi - lo || 1;
+    var pts = vals.map(function (v, i) { return (pd + i * (W - 2 * pd) / (vals.length - 1)).toFixed(1) + ',' + (H - pd - (v - lo) / span * (H - 2 * pd)).toFixed(1); }).join(' ');
+    var tl = target > 0 ? '<line x1="0" x2="' + W + '" y1="' + (H - pd - (target - lo) / span * (H - 2 * pd)).toFixed(1) + '" y2="' + (H - pd - (target - lo) / span * (H - 2 * pd)).toFixed(1) + '"/>' : '';
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="تغير السعر منذ الإضافة">' + tl + '<polyline points="' + pts + '"/></svg>';
+  }
+  function render() {
+    var list = items();
+    $('empty').hidden = list.length > 0;
+    $('list').innerHTML = list.map(function (i) {
+      var title = i.title || (i.waiting ? 'بانتظار أول فحص' : 'منتج');
+      var v = i.verdict || {};
+      var badge = i.waiting ? '<span class="tag wait">بانتظار المزامنة</span>'
+        : (v.badge ? '<span class="badge ' + (BADGE[v.badge] || 'b-new') + '">' + esc(v.badge) + '</span>' : '<span class="badge b-new">جديد</span>');
+      var cur = i.price > 0 ? fmt(i.price) : '—', low = i.low > 0 ? fmt(i.low) : '—';
+      var tgt = i.target > 0 ? fmt(i.target) : '—';
+      var body = '';
+      if (!i.waiting) {
+        body = '<div class="prices"><div class="pr"><span>السعر الآن</span><b class="num">' + cur + '</b></div>' +
+          '<div class="pr"><span>أقل سعر رصدناه</span><b class="num">' + low + '</b></div>' +
+          '<div class="pr"><span>سعرك المستهدف</span><b class="num">' + tgt + '</b></div></div>' + spark(i.history, Number(i.target)) +
+          (v.reason ? '<p class="reason">' + esc(v.reason) + (v.rec ? ' <span class="rec">التوصية: ' + esc(v.rec) + '.</span>' : '') + '</p>' : '') +
+          (i.note ? '<p class="reason" style="color:var(--muted)">' + esc(i.note) + '</p>' : '');
+      }
+      var safe = /^https:\/\//.test(i.url || '') ? i.url : '';
+      return '<article class="item"><div class="item-head"><div class="item-title">' + esc(title) + '</div>' + badge + '</div>' +
+        '<div><span class="store">' + esc(STORE[i.store] || 'متجر') + '</span>' + (i.checked ? ' <small style="color:var(--muted)">فُحص ' + esc(i.checked) + '</small>' : '') + '</div>' +
+        body + '<div class="item-actions">' + (safe ? '<a href="' + esc(safe) + '" target="_blank" rel="noopener">افتح في المتجر</a>' : '<span></span>') +
+        '<button type="button" class="btn plain small" data-del="' + esc(i.id) + '">حذف</button></div></article>';
+    }).join('');
+  }
+
+  prune(); syncLine(); render(); pull();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
+  Kit.registerSW('../../sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

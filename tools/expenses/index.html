@@ -86,7 +86,7 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
         <button type="button" class="icon-btn" id="nextM" aria-label="الشهر التالي"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       </div>
       <div class="summary">
-        <div class="sum"><span class="lbl">المصروفات</span><b class="num" id="sOut">0</b><small>د.إ</small></div>
+        <div class="sum"><span class="lbl">المصروفات مع الثوابت</span><b class="num" id="sOut">0</b><small>د.إ</small></div>
         <div class="sum"><span class="lbl">من الراتب</span><b class="num" id="sPct">—</b><small id="sPctNote">أدخل راتبك في اللوحة</small></div>
         <div class="sum"><span class="lbl">المتبقي</span><b class="num" id="sLeft">—</b><small>د.إ</small></div>
       </div>
@@ -105,6 +105,20 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
       </div>
       <div class="actions"><button type="button" class="btn primary" id="mSave">إضافة وإرسال</button></div>
       <p class="notice" id="notice" role="status" hidden></p>
+    </section>
+
+    <section class="panel section" id="fixed">
+      <h2>المصروفات الثابتة الشهرية</h2>
+      <div id="fxList" class="section"></div>
+      <p class="empty" id="fxEmpty">لا مصروفات ثابتة بعد. أضف مثلًا راتب العاملة، فيُخصم من الراتب من أول الشهر.</p>
+      <div class="form-grid">
+        <label class="field"><span>البند</span><input type="text" id="fName" maxlength="40" placeholder="مثال: راتب العاملة"></label>
+        <label class="field"><span>المبلغ الشهري (د.إ)</span><input type="text" class="n" inputmode="decimal" id="fAmt" placeholder="0"></label>
+        <label class="field"><span>الفئة</span><select id="fCat"></select></label>
+        <label class="field"><span>يوم الاستحقاق</span><input type="text" class="n" inputmode="numeric" id="fDay" placeholder="1"></label>
+      </div>
+      <div class="actions"><button type="button" class="btn primary" id="fSave">إضافة ثابت وإرسال</button></div>
+      <p class="notice" id="fNotice" role="status" hidden></p>
     </section>
 
     <section class="section">
@@ -133,6 +147,7 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
 
   var remote = db.get('remote', null);          // آخر نسخة من الخادم: {updated, salary, tx:[...]}
   var pending = db.get('pending', []);          // عمليات يدوية أُرسلت ولم تصل في المزامنة بعد
+  var fxPending = db.get('fixedPending', []);   // إضافة/حذف ثوابت أُرسلت ولم تصل بعد
   var view = (function () { var d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -153,7 +168,20 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
     var base = remote ? 'آخر تحديث: ' + stamp(remote.updated) : 'لم تصل بيانات بعد.';
     $('syncText').textContent = err ? base + ' — ' + err : base;
   }
+  function pruneFixed() {
+    if (!remote || !Array.isArray(remote.fixed)) return;
+    var have = {}; remote.fixed.forEach(function (f) { have[f.id] = 1; });
+    var before = fxPending.length;
+    fxPending = fxPending.filter(function (p) { return p.action === 'add' ? !have[p.id] : !!have[p.id]; });
+    if (fxPending.length !== before) db.set('fixedPending', fxPending);
+  }
+  function fixedAll() {
+    var removed = {}; fxPending.forEach(function (p) { if (p.action === 'remove') removed[p.id] = 1; });
+    var base = ((remote && remote.fixed) || []).filter(function (f) { return f.active !== false && !removed[f.id]; });
+    return base.concat(fxPending.filter(function (p) { return p.action === 'add'; }).map(function (p) { var c = {}; for (var k in p) c[k] = p[k]; c.waiting = true; return c; }));
+  }
   function prunePending() {
+    pruneFixed();
     if (!remote) return;
     var have = {}; (remote.tx || []).forEach(function (t) { have[t.id] = 1; });
     var before = pending.length;
@@ -180,11 +208,39 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
     return ['UDDATI-MANUAL v1', 'id=' + p.id, 'date=' + p.date, 'amount=' + p.amount, 'category=' + p.category,
       'method=' + p.method, 'merchant=' + p.merchant.replace(/[\r\n=]/g, ' ')].join('\n');
   }
-  function sendMail(p) {
-    var to = CFG.manualEmail || '';
-    var url = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent('UDDATI-MANUAL ' + p.id) + '&body=' + encodeURIComponent(mailBody(p));
-    location.href = url;
+  function mailTo(subject, lines) {
+    location.href = 'mailto:' + encodeURIComponent(CFG.manualEmail || '') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
   }
+  function sendMail(p) { mailTo('UDDATI-MANUAL ' + p.id, mailBody(p).split('\n')); }
+  function sendFixed(p) {
+    var lines = ['UDDATI-FIXED v1', 'action=' + p.action, 'id=' + p.id];
+    if (p.action === 'add') lines = lines.concat(['name=' + String(p.name).replace(/[\r\n=]/g, ' '), 'amount=' + p.amount, 'category=' + p.category, 'day=' + p.day]);
+    mailTo('UDDATI-FIXED ' + p.id, lines);
+  }
+  function fsay(m) { $('fNotice').textContent = m || ''; $('fNotice').hidden = !m; }
+  $('fSave').addEventListener('click', function () {
+    var name = $('fName').value.trim(), a = Math.round(num($('fAmt').value) * 100) / 100, day = Math.round(num($('fDay').value || '1'));
+    if (!name) { fsay('اكتب اسم البند.'); return; }
+    if (!(a > 0)) { fsay('اكتب مبلغًا أكبر من صفر.'); return; }
+    if (!(day >= 1 && day <= 31)) { fsay('يوم الاستحقاق بين 1 و31.'); return; }
+    var p = { action: 'add', id: 'f' + Date.now().toString(36), name: name, amount: a, category: $('fCat').value, day: day, active: true };
+    fxPending.push(p); db.set('fixedPending', fxPending);
+    $('fName').value = ''; $('fAmt').value = ''; $('fDay').value = '';
+    render();
+    fsay('حُفظ البند هنا. اضغط «إرسال» في نافذة البريد ليدخل اللوحة والتقارير.');
+    sendFixed(p);
+  });
+  $('fxList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fxdel]'); if (!b) return;
+    if (!b.hasAttribute('data-arm')) { b.setAttribute('data-arm', '1'); b.textContent = 'تأكيد الحذف'; return; }
+    var id = b.getAttribute('data-fxdel');
+    var wasPending = fxPending.some(function (p) { return p.action === 'add' && p.id === id; });
+    if (wasPending) { fxPending = fxPending.filter(function (p) { return p.id !== id; }); }
+    else { fxPending.push({ action: 'remove', id: id }); }
+    db.set('fixedPending', fxPending); render();
+    fsay('أُزيل البند هنا. اضغط «إرسال» في نافذة البريد ليُحذف من اللوحة.');
+    sendFixed({ action: 'remove', id: id });
+  });
   $('mSave').addEventListener('click', function () {
     var a = Math.round(num($('mAmt').value) * 100) / 100, desc = $('mDesc').value.trim();
     var date = $('mDate').value || todayISO();
@@ -213,9 +269,13 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
     $('monthName').textContent = MONTHS[view.m] + ' ' + view.y;
     var list = all().filter(function (t) { return String(t.date).slice(0, 7) === key; })
       .sort(function (a, b) { return (String(b.date) + (b.time || '')).localeCompare(String(a.date) + (a.time || '')); });
-    var out = 0, byCat = {};
-    list.forEach(function (t) { if (isSpend(t)) { out += Number(t.amount); byCat[t.category || 'أخرى'] = (byCat[t.category || 'أخرى'] || 0) + Number(t.amount); } });
-    out = Math.round(out * 100) / 100;
+    var variable = 0, recorded = 0, byCat = {};
+    list.forEach(function (t) { if (isSpend(t)) { if (t.kind === 'fixed') recorded += Number(t.amount); else variable += Number(t.amount); byCat[t.category || 'أخرى'] = (byCat[t.category || 'أخرى'] || 0) + Number(t.amount); } });
+    var fx = fixedAll(), planned = fx.reduce(function (s, f) { return s + Number(f.amount || 0); }, 0);
+    var nowKey = new Date().getFullYear() + '-' + pad(new Date().getMonth() + 1);
+    var fixedTotal = key === nowKey ? Math.max(planned, recorded) : recorded;
+    var out = Math.round((variable + fixedTotal) * 100) / 100;
+    renderFixed(fx);
     $('sOut').textContent = fmt(out);
     var sal = remote && Number(remote.salary) > 0 ? Number(remote.salary) : 0;
     if (sal) {
@@ -254,6 +314,16 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
     $('merchants').innerHTML = Object.keys(ms).slice(0, 300).map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join('');
     window.__mcats = ms;
   }
+  function renderFixed(fx) {
+    fx = fx.slice().sort(function (a, b) { return Number(a.day || 0) - Number(b.day || 0); });
+    $('fxEmpty').hidden = fx.length > 0;
+    $('fxList').innerHTML = fx.map(function (f) {
+      var tag = f.waiting ? '<span class="tag wait">بانتظار المزامنة</span>' : '<span class="tag">يوم ' + esc(f.day || '—') + '</span>';
+      return '<div class="tx"><div class="who"><strong>' + esc(f.name) + tag + '</strong><span>' + esc(f.category || 'أخرى') +
+        ' · <button type="button" class="btn plain small" data-fxdel="' + esc(f.id) + '">حذف</button></span></div>' +
+        '<div class="amt num">' + fmt(f.amount) + ' <small>د.إ</small></div></div>';
+    }).join('');
+  }
   $('mDesc').addEventListener('input', function () { var c = (window.__mcats || {})[this.value.trim()]; if (c && CATS_ALL.indexOf(c) >= 0) $('mCat').value = c; });
   $('prevM').addEventListener('click', function () { view.m--; if (view.m < 0) { view.m = 11; view.y--; } render(); });
   $('nextM').addEventListener('click', function () { view.m++; if (view.m > 11) { view.m = 0; view.y++; } render(); });
@@ -265,6 +335,9 @@ input[type=date],select{width:100%;height:46px;padding:0 .75rem;border:1.5px sol
     var keep = $('mCat').value;
     $('mCat').innerHTML = list.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
     if (keep && list.indexOf(keep) >= 0) $('mCat').value = keep;
+    var fkeep = $('fCat').value, flist = list.filter(function (c) { return c !== 'دخل'; });
+    $('fCat').innerHTML = flist.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+    if (fkeep && flist.indexOf(fkeep) >= 0) $('fCat').value = fkeep;
     CATS_ALL = list;
   }
   var CATS_ALL = CATS;

@@ -1,6 +1,6 @@
 // سجل الأدوات — المصدر الوحيد لقائمة الأدوات.
 // لإضافة أداة: أنشئ مجلدها في tools/ ثم أضف عنصرًا هنا (انظر TOOL-CONTRACT.md).
-var KIT_VERSION = '1.3.1';
+var KIT_VERSION = '1.4.0';
 var KIT_TOOLS = [
   {
     id: 'unit-price',
@@ -28,5 +28,14 @@ var KIT_TOOLS = [
     path: 'tools/expenses/index.html',
     files: ['tools/expenses/index.html', 'core/sync-config.js'],
     icon: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/>'
+  },
+  {
+    id: 'wishlist',
+    name: 'قائمة رغباتي',
+    desc: 'أسعار ما تنوي شراءه من أمازون وعلي إكسبريس، مع حكم: هل السعر جيد الآن؟',
+    color: '#6B3A86',
+    path: 'tools/wishlist/index.html',
+    files: ['tools/wishlist/index.html', 'core/sync-config.js'],
+    icon: '<path d="M20.6 5.4a5 5 0 0 0-7.1 0L12 6.9l-1.5-1.5a5 5 0 0 0-7.1 7.1L12 21l8.6-8.5a5 5 0 0 0 0-7.1z"/>'
   }
 ];
