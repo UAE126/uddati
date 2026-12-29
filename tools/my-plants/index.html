@@ -37,6 +37,39 @@ textarea{min-height:92px;padding:.75rem;line-height:1.6}
 .busy{position:fixed;z-index:5;inset-inline:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));padding:.875rem;border-radius:12px;background:var(--accent);color:var(--accent-ink);text-align:center;font-weight:700}
 .btn:disabled{opacity:.5}
 details summary{cursor:pointer;font-weight:700;min-height:32px}
+.care{display:flex;flex-direction:column;gap:.625rem}
+.care-sum{margin:0;font-weight:600}
+.care-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:.5rem;align-items:start}
+.tile-care{border:1px solid var(--line);border-radius:14px;background:var(--surface);--tone:var(--accent);--tone-soft:var(--accent-soft)}
+.tile-care.light{--tone:#8A5300;--tone-soft:#FFF0CC}
+.tile-care.water{--tone:#1459B3;--tone-soft:#E0EDFC}
+.tile-care.soil{--tone:#7A4A21;--tone-soft:#F4E6D8}
+.tile-care.temp,.tile-care.toxic{--tone:#B3261E;--tone-soft:#FCE4E2}
+.tile-care.caution{--tone:#8A5300;--tone-soft:#FFF0CC}
+:root[data-theme="dark"] .tile-care.light,:root[data-theme="dark"] .tile-care.caution{--tone:#FFD27A;--tone-soft:#3A2C08}
+:root[data-theme="dark"] .tile-care.water{--tone:#9CC7FF;--tone-soft:#132D4D}
+:root[data-theme="dark"] .tile-care.soil{--tone:#E3B78E;--tone-soft:#37240F}
+:root[data-theme="dark"] .tile-care.temp,:root[data-theme="dark"] .tile-care.toxic{--tone:#FFB0A8;--tone-soft:#3F1714}
+.tile-care:last-child:nth-child(odd){grid-column:1/-1}
+.tile-care[open]{grid-column:1/-1;border-color:var(--tone)}
+.tile-care summary{display:flex;flex-direction:column;align-items:center;gap:.3125rem;padding:.75rem .5rem;text-align:center;list-style:none;min-height:44px}
+.tile-care summary::-webkit-details-marker{display:none}
+.tile-care .ico{width:46px;height:46px;border-radius:999px;background:var(--tone-soft);color:var(--tone);display:flex;align-items:center;justify-content:center}
+.tile-care .ico svg{width:26px;height:26px}
+.tile-care .ttl{font-size:.8125rem;color:var(--muted);font-weight:600}
+.tile-care strong{font-size:.9375rem;line-height:1.4}
+.tile-care p{margin:0;padding:0 .875rem .875rem;line-height:1.7;text-align:center}
+.meter{display:flex;gap:4px}
+.meter i{width:22px;height:7px;border-radius:999px;background:var(--line)}
+.meter i.on{background:var(--tone)}
+.range{position:relative;width:80%;height:8px;border-radius:999px;background:var(--line);direction:ltr}
+.range i{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--tone)}
+.care-hint{margin:0;font-size:.8125rem;color:var(--muted);text-align:center}
+.care-tips{margin:0;padding:0;list-style:none;counter-reset:tip;display:flex;flex-direction:column;gap:.5rem}
+.care-tips li{counter-increment:tip;display:flex;gap:.625rem;align-items:flex-start;padding:.625rem;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.care-tips li::before{content:counter(tip);flex:none;width:26px;height:26px;border-radius:999px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8125rem}
+.card .box{padding:.625rem}
+footer.kit-foot{padding-bottom:5rem}
 </style>
 </head>
 <body>
@@ -130,6 +163,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 </main>
 <footer class="kit-foot">النتائج مؤشر وليست حكمًا قاطعًا: لا تأكل نباتًا ولا ترشّ مبيدًا اعتمادًا عليها وحدها.</footer>
 <script src="plants-api.js"></script>
+<script src="care-card.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

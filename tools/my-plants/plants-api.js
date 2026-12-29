@@ -93,7 +93,9 @@
 
   function carePrompt(name, scientific) {
     return RULES + ' قدّم بطاقة عناية مختصرة للنبات «' + name + '» (' + scientific + ') في مناخ الإمارات. الصيغة: ' +
-      '{"light":"","water":"","soil":"","temperature":"","toxicity":"خطره على الإنسان والحيوانات الأليفة","tips":[""]}';
+      '{"arabicName":"الاسم العربي الشائع","summary":"سطر واحد","light":{"level":2,"label":"","note":""},"water":{"level":2,"label":"","note":""},' +
+      '"soil":{"label":"","note":""},"temperature":{"min":15,"max":45,"note":""},"toxicity":{"level":"safe|caution|toxic","label":"","note":"خطره على الإنسان والحيوانات الأليفة"},"tips":[""]}. ' +
+      'label كلمتان أو ثلاث على الأكثر، وnote جملة واحدة قصيرة، وlevel للضوء من 1 (ظل) إلى 3 (شمس كاملة) وللري من 1 (قليل) إلى 3 (غزير)، والحرارة بالمئوية، وتلميحات لا تزيد على 3.';
   }
 
   function describe(c) {

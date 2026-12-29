@@ -119,7 +119,7 @@
     if (!matches.length) { $('results').innerHTML = '<p class="panel empty">لم أتعرّف على نبات. جرّب صورة أقرب وأوضح.</p>'; reveal('results'); return; }
     $('results').innerHTML = '<h2>النتائج</h2>' + matches.map(function (m, i) {
       var img = /^https:\/\//.test(m.image || '') ? '<img src="' + esc(m.image) + '" alt="">' : '<span class="ph"></span>';
-      return '<article class="card">' + img + '<div><strong>' + esc(m.name) + '</strong><small class="sci">' + esc(m.scientific) + '</small>' +
+      return '<article class="card">' + img + '<div><strong data-name="' + i + '">' + esc(m.name) + '</strong><small class="sci">' + esc(m.scientific) + '</small>' +
         '<small>' + esc(m.family) + '</small><span class="badge">الثقة <span class="num">' + (Number(m.score) || 0) + '%</span></span></div>' +
         '<div class="actions"><button type="button" class="btn small primary" data-save="' + i + '">احفظ في نباتاتي</button>' +
         '<button type="button" class="btn small plain" data-care="' + i + '">بطاقة العناية</button></div>' +
@@ -129,11 +129,6 @@
     reveal('results');
   }
 
-  function careHtml(c) {
-    var rows = [['الضوء', c.light], ['الري', c.water], ['التربة', c.soil], ['الحرارة', c.temperature], ['السمّية', c.toxicity]];
-    return rows.filter(function (r) { return r[1]; }).map(function (r) { return '<p><b>' + r[0] + ':</b> ' + esc(r[1]) + '</p>'; }).join('') +
-      list(c.tips);
-  }
   function list(items) {
     var a = [].concat(items || []).filter(Boolean);
     return a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
@@ -143,8 +138,11 @@
     if (!m || !needKey('secret-gemini', 'مفتاح Gemini')) return;
     task('جارٍ إعداد بطاقة العناية…', function () { return ask(Plants.carePrompt(m.name, m.scientific)); }, function (c) {
       m.care = c;
+      m.name = CareCard.arabicName(m, c);
+      var title = document.querySelector('[data-name="' + i + '"]');
+      if (title) title.textContent = m.name;
       var box = document.querySelector('[data-carebox="' + i + '"]');
-      box.innerHTML = careHtml(c); box.hidden = false; box.scrollIntoView({ block: 'nearest' });
+      box.innerHTML = CareCard.html(c); box.hidden = false; box.scrollIntoView({ block: 'nearest' });
       plants().filter(function (p) { return p.scientific === m.scientific; }).forEach(function (p) {
         updatePlant(p.id, { care: c });
       });
@@ -225,7 +223,7 @@
         '<details style="grid-column:1/-1"><summary>التفاصيل</summary>' +
         '<label class="field"><span>الاسم</span><input type="text" data-edit="name" value="' + esc(p.name) + '"></label>' +
         '<label class="field"><span>ملاحظاتي</span><textarea data-edit="notes">' + esc(p.notes) + '</textarea></label>' +
-        (p.care ? '<div class="box">' + careHtml(p.care) + '</div>' : '') +
+        (p.care ? '<div class="box">' + CareCard.html(p.care) + '</div>' : '') +
         ((p.history || []).length ? '<div class="box"><h3>تشخيصات سابقة</h3>' + p.history.map(function (h) {
           return '<p><span class="num">' + new Date(h.id).toLocaleDateString('en-GB') + '</span> — ' + esc(h.summary) + '</p>';
         }).join('') + '</div>' : '') +
