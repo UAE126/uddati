@@ -36,6 +36,8 @@
 .tool strong{font-size:1.125rem;line-height:1.4}
 .tool .txt>span{font-size:.9375rem;color:var(--muted);line-height:1.6}
 .data p{margin:0;color:var(--muted)}
+.tool .due{align-self:flex-start;font-size:.8125rem;font-weight:700;border-radius:999px;padding:0 .625rem;background:var(--high-soft);color:var(--high)}
+.data p.remind{color:var(--ink);background:var(--high-soft);border:1px solid var(--high);border-radius:10px;padding:.625rem .875rem}
 </style>
 </head>
 <body>
@@ -66,7 +68,8 @@
 
     <section class="panel section data">
       <h2>بياناتي</h2>
-      <p>تُحفظ بيانات كل الأدوات على هذا الجهاز فقط. خذ نسخة احتياطية واحدة تشمل كل الأدوات، واستوردها على جهاز آخر لنقل بياناتك.</p>
+      <p>تُحفظ بيانات كل الأدوات على هذا الجهاز. خذ نسخة احتياطية واحدة تشمل كل الأدوات، واستوردها على جهاز آخر لنقل بياناتك.</p>
+      <p class="remind" id="remind" role="status" hidden></p>
       <div class="actions">
         <button type="button" class="btn primary" id="exportBtn">تصدير نسخة احتياطية</button>
         <button type="button" class="btn plain" id="importBtn">استيراد نسخة احتياطية</button>
@@ -89,17 +92,31 @@
   function say(m) { $('notice').textContent = m || ''; $('notice').hidden = !m; }
 
   $('ver').textContent = KIT_VERSION;
+  // تاريخ النسخة يخص هذا الجهاز: البادئة secret- تُبقيه خارج التصدير والاستيراد
+  var hub = Kit.store('hub'), REMIND_DAYS = 14;
+  var thirsty = [].concat(Kit.store('my-plants').get('plants', [])).filter(function (p) { return p && p.needsWater === true; }).length;
+  function backupReminder() {
+    var mine = Object.keys(Kit.exportAll().data).filter(function (k) { return !/:remote$/.test(k); }).length;
+    var last = hub.get('secret-backup-at', 0);
+    var due = mine > 0 && Date.now() - last > REMIND_DAYS * 86400000;
+    $('remind').textContent = !due ? '' : last ? 'مضى أكثر من ' + REMIND_DAYS + ' يومًا على آخر نسخة احتياطية.' : 'لم تأخذ نسخة احتياطية بعد. خذ واحدة حتى لا تضيع بياناتك.';
+    $('remind').hidden = !due;
+  }
+  backupReminder();
   $('tools').innerHTML = KIT_TOOLS.map(function (t) {
     return '<a class="tool" href="' + Kit.esc(t.path) + '" style="--c:' + Kit.esc(t.color) + '">' +
       '<span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + t.icon + '</svg></span>' +
-      '<span class="txt"><strong>' + Kit.esc(t.name) + '</strong><span>' + Kit.esc(t.desc) + '</span></span>' +
+      '<span class="txt"><strong>' + Kit.esc(t.name) + '</strong><span>' + Kit.esc(t.desc) + '</span>' +
+      (t.id === 'my-plants' && thirsty ? '<span class="due">يحتاج إلى ري: <span class="num">' + thirsty + '</span></span>' : '') + '</span>' +
       (t.id === Kit.getHome() ? '<span class="star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>أداة البدء</span>' : '') + '</a>';
   }).join('');
 
   $('exportBtn').addEventListener('click', function () {
     var b = Kit.exportAll();
     if (!Object.keys(b.data).length) { say('لا توجد بيانات محفوظة لتصديرها بعد.'); return; }
-    Kit.saveFile('uddati-backup-' + b.exportedAt.slice(0, 10) + '.json', JSON.stringify(b, null, 2));
+    Kit.saveFile('uddati-backup-' + b.exportedAt.slice(0, 10) + '.json', JSON.stringify(b, null, 2)).then(function (saved) {
+      if (saved) { hub.set('secret-backup-at', Date.now()); backupReminder(); }
+    });
     say('');
   });
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
@@ -116,7 +133,6 @@
 
   Kit.registerSW('sw.js').then(function () {
     $('offline').textContent = ' · جاهز للعمل بلا إنترنت';
-    if (navigator.onLine) KIT_TOOLS.forEach(function (t) { t.files.forEach(function (f) { fetch(f).catch(function () {}); }); });
   }).catch(function () {});
 })();
 </script>

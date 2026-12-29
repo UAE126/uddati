@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4F5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>نباتاتي — عُدّتي</title>
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../core/kit.css">
+<script src="../../core/kit.js"></script>
+<style>
+:root{--accent:#1F7A3D;--accent-soft:#DDF2E3;--bar-a:#0C3D1F;--bar-b:#175C2E}
+:root[data-theme="dark"]{--accent:#6FD694;--accent-ink:#06240F;--accent-soft:#143A22;--bar-a:#0C3A1F;--bar-b:#14592E}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.tab{min-height:48px;border-radius:12px;border:1.5px solid var(--field);background:var(--surface);font-weight:600}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.shoot{min-height:96px;font-size:1.25rem;width:100%}
+.thumbs{display:flex;flex-wrap:wrap;gap:.5rem}
+.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:.75rem;align-items:start;padding:.75rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.card img,.card .ph{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--accent-soft)}
+.card strong{display:block;font-size:1.0625rem;overflow-wrap:anywhere}
+.card small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.card .actions{grid-column:1/-1;gap:.5rem}
+.sci{direction:ltr;unicode-bidi:isolate;font-style:italic}
+.badge{display:inline-block;font-size:.8125rem;font-weight:700;border-radius:999px;padding:0 .625rem;background:var(--accent-soft);color:var(--accent)}
+.badge.due{background:var(--high-soft);color:var(--high)}
+.box{padding:.875rem;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+.box h3{margin:0 0 .25rem;font-size:1.0625rem}
+.box p,.box ul{margin:.25rem 0}
+.box.urgent{background:var(--high-soft);border-color:var(--high)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.75rem}
+select,textarea,input[type=password]{width:100%;min-height:46px;padding:0 .75rem;border:1.5px solid var(--field);border-radius:10px;background:var(--surface);color:var(--ink)}
+textarea{min-height:92px;padding:.75rem;line-height:1.6}
+.busy{position:fixed;z-index:5;inset-inline:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));padding:.875rem;border-radius:12px;background:var(--accent);color:var(--accent-ink);text-align:center;font-weight:700}
+.btn:disabled{opacity:.5}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+</style>
+</head>
+<body>
+<header class="kit-bar">
+  <div class="wrap">
+    <div class="nav">
+      <a class="kit-ghost" href="../../index.html?hub=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>الأدوات</a>
+      <div class="tools-nav">
+        <button type="button" class="kit-ghost" data-kit-star="my-plants"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span>تثبيت</span></button>
+        <button type="button" class="kit-ghost" data-kit-theme><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>داكن</span></button>
+      </div>
+    </div>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V10"/><path d="M12 12C12 7 8 5 4 5c0 5 3 7 8 7z"/><path d="M12 10c0-4 3-7 8-7 0 5-3 7-8 7z"/></svg></div>
+      <div><h1>نباتاتي</h1><p>صوّر نباتك لتعرفه وتشخّص حاله وتتابعه.</p></div>
+    </div>
+  </div>
+</header>
+
+<main class="kit-main">
+  <div class="wrap">
+    <nav class="tabs" aria-label="أقسام الأداة">
+      <button type="button" class="tab" data-tab="scan" aria-pressed="true">الكاميرا</button>
+      <button type="button" class="tab" data-tab="garden" aria-pressed="false">نباتاتي</button>
+      <button type="button" class="tab" data-tab="settings" aria-pressed="false">الإعدادات</button>
+    </nav>
+
+    <p class="notice busy" id="busy" role="status" hidden></p>
+    <p class="notice" id="notice" role="alert" hidden></p>
+
+    <div id="view-scan" class="section">
+      <section class="panel section">
+        <button type="button" class="btn primary shoot" id="shootBtn">التقط صورة للنبات</button>
+        <div class="actions">
+          <button type="button" class="btn plain" id="pickBtn">اختر من الصور</button>
+          <button type="button" class="btn plain" id="clearBtn" hidden>ابدأ من جديد</button>
+        </div>
+        <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+        <input type="file" id="gallery" accept="image/*" multiple hidden>
+        <div class="thumbs" id="thumbs"></div>
+        <p class="empty" id="scanHint">حتى 5 صور للنبات نفسه: الزهرة أو الورقة أولًا، بإضاءة طبيعية.</p>
+        <div class="actions" id="scanActions" hidden>
+          <button type="button" class="btn primary" id="identifyBtn">تعرّف على النبات</button>
+          <button type="button" class="btn" id="diagToggle">شخّص حالته</button>
+        </div>
+        <small class="empty">تُرسل الصور إلى PlantNet أو Google عند ضغط زر التعرّف أو التشخيص فقط. لا تصوّر أشخاصًا أو أوراقًا خاصة.</small>
+      </section>
+
+      <section class="section" id="results" aria-live="polite"></section>
+
+      <section class="panel section" id="diagForm" hidden>
+        <h2>معلومات تساعد التشخيص</h2>
+        <div class="form-grid">
+          <label class="field"><span>المكان</span><select data-ctx="place"><option value="">غير محدد</option><option>داخل البيت</option><option>خارج البيت</option></select></label>
+          <label class="field"><span>الضوء</span><select data-ctx="light"><option value="">غير محدد</option><option>شمس مباشرة</option><option>ضوء ساطع غير مباشر</option><option>ظل</option></select></label>
+          <label class="field"><span>الري</span><input type="text" data-ctx="water" placeholder="مثال: مرتين في الأسبوع"></label>
+          <label class="field"><span>بداية الأعراض</span><input type="text" data-ctx="since" placeholder="مثال: منذ أسبوع"></label>
+          <label class="field"><span>هل تنتشر؟</span><select data-ctx="spread"><option value="">لا أعرف</option><option>نعم</option><option>لا</option></select></label>
+        </div>
+        <label class="field"><span>الأعراض، أو إجابتك عن أسئلة التشخيص</span><textarea data-ctx="notes" placeholder="مثال: اصفرار في الأوراق السفلية"></textarea></label>
+        <div class="actions">
+          <button type="button" class="btn primary" id="diagnoseBtn">شخّص الآن</button>
+          <button type="button" class="btn plain" id="pestBtn">مؤشر أمراض من PlantNet</button>
+          <button type="button" class="btn plain" id="shareBtn">أرسلها إلى Claude</button>
+        </div>
+      </section>
+
+      <section class="section" id="diagnosis" aria-live="polite"></section>
+    </div>
+
+    <div id="view-garden" class="section" hidden></div>
+
+    <div id="view-settings" class="section" hidden>
+      <section class="panel section">
+        <h2>المفاتيح</h2>
+        <p class="empty">تُحفظ على هذا الجهاز فقط، ولا تدخل في النسخة الاحتياطية.</p>
+        <label class="field"><span>مفتاح PlantNet</span><input type="password" id="keyPn" autocomplete="off" dir="ltr"></label>
+        <label class="field"><span>مفتاح Gemini</span><input type="password" id="keyGm" autocomplete="off" dir="ltr"></label>
+        <label class="field"><span>نموذج Gemini</span><input type="text" id="model" dir="ltr"></label>
+        <div class="actions"><button type="button" class="btn primary" id="saveKeys">احفظ الإعدادات</button></div>
+      </section>
+      <section class="panel section">
+        <h2>كيف أجهّز المفاتيح؟</h2>
+        <p>في موقع my.plantnet.org: افتح إعدادات حسابك، وفعّل «expose my API key»، وأضف عنوان هذا الموقع <span class="num" id="origin"></span> ضمن «Authorized domains»، ثم انسخ المفتاح.</p>
+        <p>في موقع aistudio.google.com: أنشئ مفتاحًا واقصره على Gemini API، ثم قيّده بعنوان هذا الموقع إن أتيح لك ذلك.</p>
+        <p class="empty">في المستوى المجاني تستخدم Google ما ترسله لتحسين منتجاتها، وقد يراجعه موظفون.</p>
+      </section>
+      <p class="empty">التعرّف على الأنواع يعتمد على واجهة Pl@ntNet، من الموقع <span class="num">my.plantnet.org</span>.</p>
+    </div>
+  </div>
+</main>
+<footer class="kit-foot">النتائج مؤشر وليست حكمًا قاطعًا: لا تأكل نباتًا ولا ترشّ مبيدًا اعتمادًا عليها وحدها.</footer>
+<script src="plants-api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

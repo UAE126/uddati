@@ -2,7 +2,7 @@
    كل أداة تتعامل مع البيانات عبر Kit.store() فقط؛ عند التحول إلى تطبيق أصلي يُستبدل هذا الملف وحده. */
 (function () {
   'use strict';
-  var PREFIX = 'kit:', APP = '_app', memory = {};
+  var PREFIX = 'kit:', APP = '_app', SECRET = /:secret-[^:]*$/, memory = {};
 
   function rawGet(k) { try { return localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; } }
   function rawSet(k, v) { memory[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -38,7 +38,7 @@
 
   function exportAll() {
     var data = {};
-    rawKeys().forEach(function (k) { if (k.indexOf(PREFIX + APP + ':') !== 0) data[k] = rawGet(k); });
+    rawKeys().forEach(function (k) { if (k.indexOf(PREFIX + APP + ':') !== 0 && !SECRET.test(k)) data[k] = rawGet(k); });
     return { app: 'uddati', format: 1, exportedAt: new Date().toISOString(), data: data };
   }
 
@@ -50,7 +50,7 @@
     if (!data) throw new Error('ملف غير معروف');
     var n = 0;
     Object.keys(data).forEach(function (k) {
-      if (k.indexOf(PREFIX) !== 0 || k.indexOf(PREFIX + APP + ':') === 0 || typeof data[k] !== 'string') return;
+      if (k.indexOf(PREFIX) !== 0 || k.indexOf(PREFIX + APP + ':') === 0 || SECRET.test(k) || typeof data[k] !== 'string') return;
       rawSet(k, mergeValue(rawGet(k), data[k])); n++;
     });
     return n;
@@ -62,12 +62,12 @@
     var blob = new Blob([text], { type: type });
     try {
       var file = new File([blob], name, { type: type });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { return navigator.share({ files: [file], title: name }).catch(function () {}); }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { return navigator.share({ files: [file], title: name }).then(function () { return true; }, function () { return false; }); }
     } catch (e) {}
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    return Promise.resolve();
+    return Promise.resolve(true);
   }
 
   // المظهر

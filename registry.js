@@ -1,6 +1,6 @@
 // سجل الأدوات — المصدر الوحيد لقائمة الأدوات.
 // لإضافة أداة: أنشئ مجلدها في tools/ ثم أضف عنصرًا هنا (انظر TOOL-CONTRACT.md).
-var KIT_VERSION = '1.4.0';
+var KIT_VERSION = '1.6.0';
 var KIT_TOOLS = [
   {
     id: 'unit-price',
@@ -37,5 +37,14 @@ var KIT_TOOLS = [
     path: 'tools/wishlist/index.html',
     files: ['tools/wishlist/index.html', 'core/sync-config.js'],
     icon: '<path d="M20.6 5.4a5 5 0 0 0-7.1 0L12 6.9l-1.5-1.5a5 5 0 0 0-7.1 7.1L12 21l8.6-8.5a5 5 0 0 0 0-7.1z"/>'
+  },
+  {
+    id: 'my-plants',
+    name: 'نباتاتي',
+    desc: 'صوّر نباتك فتعرف اسمه، وشخّص حالته، وتابع ريّه.',
+    color: '#1F7A3D',
+    path: 'tools/my-plants/index.html',
+    files: ['tools/my-plants/index.html', 'tools/my-plants/plants-api.js', 'tools/my-plants/app.js'],
+    icon: '<path d="M12 21V10"/><path d="M12 12C12 7 8 5 4 5c0 5 3 7 8 7z"/><path d="M12 10c0-4 3-7 8-7 0 5-3 7-8 7z"/>'
   }
 ];

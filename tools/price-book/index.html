@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="../../core/kit.css">
 <script src="../../core/kit.js"></script>
 <script src="../../core/units.js"></script>
-<script src="../../core/vendor/html5-qrcode.min.js"></script>
 <style>
 :root{--accent:#9A3412;--accent-soft:#FBE7DA;--bar-a:#6B230C;--bar-b:#9A3412}
 :root[data-theme="dark"]{--accent:#FDBA74;--accent-ink:#2A1205;--accent-soft:#3A2010;--bar-a:#4A1A08;--bar-b:#7A2C10}
@@ -195,7 +194,7 @@ input[type=date]{width:100%;height:46px;padding:0 .75rem;border:1.5px solid var(
         </div>
         <div class="confirm" id="delConfirm" hidden>
           <p>سيُحذف المنتج وكل أسعاره المسجلة نهائيًا.</p>
-          <button type="button" class="btn small primary" id="delYes" style="background:var(--high);border-color:var(--high);color:#FFFFFF">تأكيد الحذف</button>
+          <button type="button" class="btn small primary" id="delYes" style="background:var(--high);border-color:var(--high);color:var(--surface)">تأكيد الحذف</button>
           <button type="button" class="btn small plain" id="delNo">إلغاء</button>
         </div>
         <p class="notice" id="editNotice" role="status" hidden></p>
@@ -395,16 +394,31 @@ input[type=date]{width:100%;height:46px;padding:0 .75rem;border:1.5px solid var(
     var p = byCode(code);
     if (p) openProduct(p.id); else startNew('', code);
   }
+  var lib = null;
+  function loadScanner() {
+    if (typeof Html5Qrcode !== 'undefined') return Promise.resolve();
+    lib = lib || new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = '../../core/vendor/html5-qrcode.min.js';
+      s.onload = ok; s.onerror = function () { lib = null; s.remove(); no(new Error('load')); };
+      document.head.appendChild(s);
+    });
+    return lib;
+  }
   function openScanner() {
     $('scanView').hidden = false; show('scanNotice', ''); $('manualCode').value = '';
     window.scrollTo(0, 0);
-    if (typeof Html5Qrcode === 'undefined') { show('scanNotice', 'تعذّر تحميل قارئ الباركود؛ اكتب الرقم يدويًا.'); return; }
+    loadScanner().then(function () { if (!$('scanView').hidden) startCamera(); })
+      .catch(function () { show('scanNotice', 'تعذّر تحميل قارئ الباركود؛ اكتب الرقم يدويًا.'); });
+  }
+  function startCamera() {
+    if (scanning) return;
     try {
       var F = Html5QrcodeSupportedFormats;
       scanner = scanner || new Html5Qrcode('reader', { verbose: false, formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
       scanner.start({ facingMode: 'environment' }, { fps: 12, qrbox: function (w, h) { var bw = Math.min(320, Math.floor(w * 0.85)); return { width: bw, height: Math.floor(bw * 0.5) }; } },
         function (text) { handleCode(text); }, function () {})
-        .then(function () { scanning = true; })
+        .then(function () { scanning = true; if ($('scanView').hidden) stopScan(); })
         .catch(function () { show('scanNotice', 'لم أتمكن من تشغيل الكاميرا. اسمح للتطبيق باستخدامها، أو التقط صورة للباركود، أو اكتب الرقم.'); });
     } catch (err) { show('scanNotice', 'لم أتمكن من تشغيل الكاميرا؛ استخدم الصورة أو اكتب الرقم.'); }
   }
@@ -419,13 +433,14 @@ input[type=date]{width:100%;height:46px;padding:0 .75rem;border:1.5px solid var(
   $('photoBtn').addEventListener('click', function () { $('photoFile').click(); });
   $('photoFile').addEventListener('change', function (e) {
     var f = e.target.files[0]; if (!f) return;
-    var go = function () {
+    var decode = function () {
       var reader = scanner || new Html5Qrcode('reader', { verbose: false });
       scanner = reader;
       reader.scanFile(f, false).then(function (text) { handleCode(text); })
         .catch(function () { show('scanNotice', 'لم أجد باركود واضحًا في الصورة. قرّب الكاميرا واجعل الخطوط أفقية وواضحة.'); });
       e.target.value = '';
     };
+    var go = function () { loadScanner().then(decode).catch(function () { show('scanNotice', 'تعذّر تحميل قارئ الباركود؛ اكتب الرقم يدويًا.'); }); };
     if (scanner && scanning) { scanning = false; scanner.stop().then(go).catch(go); } else go();
   });
 
